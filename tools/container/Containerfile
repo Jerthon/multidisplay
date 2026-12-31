@@ -1,0 +1,57 @@
+# Ambiente reproduzível de compilação e ensaio do MultiDisplay.
+# A versão do Fedora acompanha a da máquina de referência para que os binários
+# gerados aqui rodem no host sem recompilar.
+FROM registry.fedoraproject.org/fedora:44
+
+# Ferramentas de compilação, análise estática e cobertura.
+RUN dnf -y --setopt=install_weak_deps=False install \
+      gcc-c++ clang clang-tools-extra compiler-rt lld cmake ninja-build ccache git \
+      cppcheck gcovr valgrind rpm-build pkgconf-pkg-config perl-core python3 \
+      libasan libubsan libtsan which procps-ng diffutils patch \
+    && dnf clean all
+
+# Bibliotecas de desenvolvimento do Host no Linux.
+RUN dnf -y --setopt=install_weak_deps=False install \
+      openssl-devel opus-devel pipewire-devel libei-devel libusb1-devel systemd-devel \
+      gstreamer1-devel gstreamer1-plugins-base-devel gstreamer1-plugins-bad-free-devel \
+      json-devel gtest-devel gmock-devel qrencode-devel \
+      qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qtsvg-devel \
+    && dnf clean all
+
+# Sessão gráfica isolada para os ensaios de ponta a ponta. Nada aqui toca na
+# área de trabalho de quem executa os testes.
+RUN dnf -y --setopt=install_weak_deps=False install \
+      kwin xdg-desktop-portal xdg-desktop-portal-kde libkscreen kpipewire \
+      pipewire pipewire-utils pipewire-gstreamer wireplumber pipewire-pulseaudio \
+      gstreamer1-plugins-good gstreamer1-plugins-bad-free gstreamer1-plugin-openh264 \
+      dbus-daemon dbus-tools flatpak-session-helper avahi avahi-tools v4l-utils \
+      mesa-dri-drivers mesa-libEGL mesa-libgbm google-noto-sans-fonts \
+      python3-gobject python3-dbus iproute iputils ImageMagick libcap \
+    && dnf clean all \
+    && (setcap -r /usr/bin/kwin_wayland || true)
+# A capability cap_sys_nice do KWin, se ele vier com ela, impede a execução em container sem privilégios.
+
+# Cofre do sistema: biblioteca e um serviço real para ensaiar a guarda da chave privada.
+RUN dnf -y --setopt=install_weak_deps=False install libsecret-devel gnome-keyring kwallet \
+    && dnf clean all
+
+# Compilação do aplicativo Android e bibliotecas do emulador sem janela. O SDK, o NDK e a imagem do
+# sistema não entram aqui: vêm da máquina, montados só para leitura.
+RUN dnf -y --setopt=install_weak_deps=False install \
+      java-25-openjdk-devel unzip zip \
+      libX11 libXext libXi libXrandr libXcursor libXcomposite libXdamage libXtst libXfixes \
+      libxkbcommon libxkbfile libxcb libSM libICE alsa-lib nss nspr pulseaudio-libs \
+      mesa-libGL mesa-vulkan-drivers libbsd libdrm \
+    && dnf clean all
+
+# Rede privada entre o emulador e o agente: DHCP para o Wi-Fi emulado.
+RUN dnf -y --setopt=install_weak_deps=False install dnsmasq && dnf clean all
+
+# Celular simulado no barramento USB, para ensaiar o cabo sem hardware nem privilégios.
+RUN dnf -y --setopt=install_weak_deps=False install umockdev umockdev-devel && dnf clean all
+
+# O lado do KWin no canal de toque, para os testes, e as barras de título do KDE: sem elas, nenhum
+# ensaio veria o que acontece quando um dedo cai em uma.
+RUN dnf -y --setopt=install_weak_deps=False install libeis-devel plasma-breeze && dnf clean all
+
+WORKDIR /src

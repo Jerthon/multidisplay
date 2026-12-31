@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt">
+    <string name="app_name" translatable="false">MultiDisplay</string>
+
+    <!-- Tela inicial -->
+    <string name="home_title">Conecte ao computador</string>
+    <string name="home_intro">Abra o MultiDisplay no computador e escolha como conectar. Não é preciso internet.</string>
+    <string name="computer">Computador</string>
+    <string name="scan_code">Ler código do computador</string>
+    <string name="type_address">Digitar endereço</string>
+    <string name="cable_ready">Há um computador no cabo.</string>
+    <string name="connect_cable">Conectar pelo cabo</string>
+    <string name="nearby_title">Na sua rede agora</string>
+    <string name="paired_title">Já pareados</string>
+    <string name="paired_text">Na mesma rede, eles também podem chamar este aparelho enquanto o MultiDisplay estiver aberto.</string>
+    <string name="connect">Conectar</string>
+    <string name="settings">Ajustes</string>
+    <string name="cancel">Cancelar</string>
+    <string name="close">Fechar</string>
+
+    <!-- Conexão em andamento -->
+    <string name="connecting_title">Conectando…</string>
+    <string name="connecting_text">Procurando o computador. Isso leva poucos segundos.</string>
+    <string name="awaiting_title">Confirme no computador</string>
+    <string name="awaiting_text">O computador mostra um pedido com o nome deste aparelho. Aceite lá para continuar.</string>
+    <string name="compare_title">Parear com %1$s?</string>
+    <string name="compare_text">Confira se o computador mostra o mesmo número. Se for diferente, recuse: outra pessoa pode estar tentando se conectar.</string>
+    <string name="compare_same">O número é igual</string>
+    <string name="refuse">Recusar</string>
+    <string name="allow">Permitir</string>
+
+    <!-- Leitor de código -->
+    <string name="scan_title">Aponte para o código</string>
+    <string name="scan_text">No computador, escolha “Conectar por Wi-Fi” para mostrar o código.</string>
+    <string name="scan_foreign">Este código não é do MultiDisplay.</string>
+    <string name="scan_no_permission">O MultiDisplay precisa da câmera para ler o código. Você também pode digitar o endereço.</string>
+    <string name="open_android_settings">Abrir ajustes do Android</string>
+
+    <!-- Endereço -->
+    <string name="address_title">Endereço do computador</string>
+    <string name="address_text">O computador mostra o endereço ao lado do código.</string>
+    <string name="address_example" translatable="false">192.168.0.10</string>
+    <string name="address_invalid">Digite um endereço da rede local, como 192.168.0.10.</string>
+
+    <!-- Sessão -->
+    <string name="open_panel">Abrir painel do MultiDisplay</string>
+    <string name="connected_cable">Conectado pelo cabo USB</string>
+    <string name="connected_network">Conectado pela rede</string>
+    <string name="waiting_picture">Aguardando a imagem do computador…</string>
+    <string name="suspended_text">Sem sinal do computador. A imagem volta assim que a conexão for retomada.</string>
+    <string name="reconnecting_text">Reconectando ao computador…</string>
+    <string name="locked_text">Esperando o computador ser desbloqueado. A segunda tela volta sozinha.</string>
+    <string name="screen_off_text">A segunda tela está desligada.</string>
+    <string name="screen_opening_text">Abrindo a segunda tela… Se o computador pedir uma autorização, responda nele.</string>
+    <string name="open_screen">Abrir a segunda tela</string>
+    <string name="decoder_failed_text">Este aparelho não conseguiu mostrar a imagem. Escolha uma resolução menor nos ajustes do computador.</string>
+    <string name="picture_description">Tela estendida do computador</string>
+    <string name="stop_sharing">Parar compartilhamento</string>
+    <string name="disconnect">Desconectar</string>
+
+    <!-- Funções -->
+    <string name="feature_screen">Segunda tela</string>
+    <string name="feature_touch">Toque</string>
+    <string name="feature_playback">Som do PC</string>
+    <string name="feature_microphone">Microfone</string>
+    <string name="feature_camera">Câmera</string>
+    <string name="feature_off">Desligado</string>
+    <string name="feature_off_because">Desligado. %1$s</string>
+    <string name="feature_unavailable">Indisponível. %1$s</string>
+    <string name="feature_awaiting_computer">Aguardando autorização no computador</string>
+    <string name="feature_stopped_because">Parado. %1$s</string>
+    <string name="paused_screen">Em pausa. Liga junto com a segunda tela.</string>
+    <string name="paused_computer">Em pausa. Volta quando o MultiDisplay estiver aberto no computador.</string>
+    <string name="paused_link">Em pausa. Volta com a conexão.</string>
+    <string name="paused_locked">Em pausa. Volta quando o computador for desbloqueado.</string>
+    <string name="paused_thermal">Em pausa. Volta quando o aparelho esfriar.</string>
+    <string name="try_again">Tentar de novo</string>
+    <!-- São sempre 15, 30 ou 60 imagens: não existe singular. -->
+    <string name="picture_details" tools:ignore="PluralsCandidate">%1$d × %2$d a %3$d imagens por segundo</string>
+    <string name="picture_latency">%1$s, atraso de %2$d ms</string>
+    <string name="picture_reduced">Imagem reduzida. %1$s</string>
+    <string name="touch_on">Ligado. A área da imagem controla o computador.</string>
+    <string name="playback_on">Ligado. No computador, a saída é “%1$s”.</string>
+    <string name="microphone_on">Ligado. No computador, a entrada é “%1$s”.</string>
+    <string name="camera_on">Ligada. No computador, a câmera é “%1$s”.</string>
+    <string name="volume">Volume neste aparelho</string>
+    <string name="mute">Silenciar</string>
+    <string name="unmute">Voltar o som</string>
+    <string name="lens_front">Frontal</string>
+    <string name="lens_back">Traseira</string>
+    <string name="lens_title">Câmera em uso</string>
+    <string name="camera_quality_title">Imagem da câmera</string>
+    <string name="camera_720" translatable="false">720p</string>
+    <string name="camera_1080" translatable="false">1080p</string>
+    <string name="profile_title">Quando faltar desempenho</string>
+    <string name="profile_automatic">Equilibrar</string>
+    <string name="profile_reading">Manter nitidez</string>
+    <string name="profile_fluidity">Manter fluidez</string>
+    <string name="rotation_lock">Travar rotação</string>
+    <string name="rotation_lock_text">A tela fica na orientação atual.</string>
+
+    <!-- Pedidos do computador -->
+    <string name="ask_microphone">%1$s quer usar o microfone deste aparelho. Permitir vale também para as próximas conexões.</string>
+    <string name="ask_camera">%1$s quer usar a câmera deste aparelho. Permitir vale também para as próximas conexões.</string>
+    <string name="ask_cable">Há um computador no cabo. Trocar a conexão da rede para o cabo?</string>
+    <string name="switch_to_cable">Trocar para o cabo</string>
+    <string name="not_now">Agora não</string>
+
+    <!-- Câmera e microfone que ligaram sozinhos -->
+    <string name="returned_camera">A câmera está ligada, porque você já a permitiu.</string>
+    <string name="returned_microphone">O microfone está ligado, porque você já o permitiu.</string>
+    <string name="returned_both">A câmera e o microfone estão ligados, porque você já os permitiu.</string>
+    <string name="turn_off">Desligar</string>
+    <string name="understood">Entendi</string>
+
+    <!-- Indicador permanente -->
+    <string name="sharing_touch">O toque controla o computador</string>
+    <string name="sharing_microphone">Microfone ligado</string>
+    <string name="sharing_camera">Câmera ligada</string>
+
+    <!-- Motivos -->
+    <string name="reason_permission_denied">A permissão foi negada. Ligue de novo para pedir outra vez.</string>
+    <string name="reason_pairing_denied">O pareamento foi recusado no computador. Conecte de novo para tentar outra vez.</string>
+    <string name="reason_android_denied">O Android negou a permissão. Libere nos ajustes do aplicativo.</string>
+    <string name="reason_sensor_busy">Outro aplicativo está usando este recurso.</string>
+    <string name="reason_unsupported">Sem suporte neste aparelho ou no computador.</string>
+    <string name="reason_link_lost">A conexão caiu. Confira o cabo ou a rede e conecte de novo.</string>
+    <string name="reason_unreachable">O computador não foi encontrado. Abra o MultiDisplay nele e leia o código de novo. Os dois precisam estar na mesma rede; se ela isolar os aparelhos, use o cabo USB.</string>
+    <string name="reason_background">O MultiDisplay saiu da frente.</string>
+    <string name="reason_locked">O computador dormiu ou está bloqueado. Desbloqueie-o para continuar.</string>
+    <string name="reason_revoked">O vínculo com este computador foi removido.</string>
+    <string name="reason_timeout">O computador não respondeu a tempo.</string>
+    <string name="reason_protocol_error">As versões do MultiDisplay são incompatíveis. Atualize os dois lados.</string>
+    <string name="reason_not_paired">O computador não reconhece este aparelho. No computador, escolha Conectar na linha dele, ou Conectar por Wi-Fi para ler um código novo.</string>
+    <string name="reason_busy">O computador já está com quatro aparelhos. Desconecte um deles para usar este.</string>
+    <string name="reason_congestion">Rede congestionada. O cabo USB é mais estável.</string>
+    <string name="reason_thermal">O aparelho está quente demais.</string>
+    <string name="reason_performance">O aparelho ou o computador está sobrecarregado.</string>
+    <string name="reason_internal">Algo falhou. Tente de novo.</string>
+
+    <!-- Ajustes -->
+    <string name="name_title">Nome mostrado no computador</string>
+    <string name="name_text">Evite nomes de pessoas: ele aparece para quem estiver usando o computador.</string>
+    <string name="save">Salvar</string>
+    <string name="paired_computers">Computadores pareados</string>
+    <string name="paired_none">Nenhum computador pareado ainda.</string>
+    <string name="paired_allows_camera">Pode ligar a câmera sem perguntar.</string>
+    <string name="paired_allows_microphone">Pode ligar o microfone sem perguntar.</string>
+    <string name="paired_allows_both">Pode ligar a câmera e o microfone sem perguntar.</string>
+    <string name="ask_again">Voltar a perguntar</string>
+    <string name="forget">Esquecer</string>
+    <string name="forget_confirm">Esquecer %1$s encerra a sessão e exige parear de novo.</string>
+    <string name="keep">Manter</string>
+    <string name="about">Sobre</string>
+    <string name="about_version">MultiDisplay %1$s</string>
+    <string name="about_privacy">Nada é gravado nem enviado para fora da sua rede. O computador só recebe o que você ligar.</string>
+    <string name="licenses">Licenças de terceiros</string>
+    <string name="back">Voltar</string>
+</resources>

@@ -1,0 +1,48 @@
+# Leva para a pasta de instalação as bibliotecas de que a janela e as partes do Qt precisam. O CMake sabe
+# fazer isso, mas só em um sistema que não diferencie maiúsculas de minúsculas nos nomes.
+set(source "@MD_QT@/@QT6_INSTALL_BINS@")
+set(folder "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}")
+file(GLOB_RECURSE pending "${folder}/multidisplay.exe" "${folder}/plugins/*.dll" "${folder}/qml/*.dll")
+while(pending)
+  list(POP_FRONT pending file)
+  execute_process(COMMAND "@CMAKE_OBJDUMP@" -p "${file}"
+    OUTPUT_VARIABLE headers COMMAND_ERROR_IS_FATAL ANY)
+  string(REGEX MATCHALL "DLL Name: [^\r\n]+" names "${headers}")
+  list(TRANSFORM names REPLACE "DLL Name: " "")
+  foreach(name IN LISTS names)
+    # As que não estão junto do Qt são do próprio Windows.
+    if(EXISTS "${folder}/${name}" OR NOT EXISTS "${source}/${name}")
+      continue()
+    endif()
+    file(INSTALL "${source}/${name}" DESTINATION "${CMAKE_INSTALL_PREFIX}")
+    # A do C++ chega com dezenas de megabytes de símbolos.
+    execute_process(COMMAND "@CMAKE_STRIP@" "${folder}/${name}" COMMAND_ERROR_IS_FATAL ANY)
+    list(APPEND pending "${folder}/${name}")
+    list(APPEND origins "${source}/${name}")
+  endforeach()
+endwhile()
+
+# Cada uma tem a sua licença, e várias pedem que se diga onde está o código-fonte da versão entregue.
+execute_process(COMMAND rpm -qf --qf "%{NAME}\n" ${origins}
+  OUTPUT_VARIABLE packages OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
+string(REPLACE "\n" ";" packages "${packages}")
+list(REMOVE_DUPLICATES packages)
+list(SORT packages)
+execute_process(COMMAND rpm -q ${packages} --qf
+    "%{NAME} %{VERSION}\n  Licença: %{LICENSE}\n  Página: %{URL}\n  Código-fonte: %{SOURCERPM}\n\n"
+  OUTPUT_VARIABLE list COMMAND_ERROR_IS_FATAL ANY)
+string(REGEX REPLACE "Código-fonte: ([^\n]+)-([^-\n]+)-([^-\n]+)\\.src\\.rpm"
+  "Código-fonte: https://kojipkgs.fedoraproject.org/packages/\\1/\\2/\\3/src/\\1-\\2-\\3.src.rpm"
+  list "${list}")
+file(WRITE "${folder}/licencas/bibliotecas.txt"
+  "A janela do MultiDisplay usa as bibliotecas abaixo, compiladas pelo Fedora, sem modificações no código.\n"
+  "Cada uma está em um arquivo .dll próprio, que pode ser trocado por outro compatível.\n\n${list}")
+foreach(package IN LISTS packages)
+  execute_process(COMMAND rpm -q --licensefiles ${package}
+    OUTPUT_VARIABLE files OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
+  string(REPLACE "\n" ";" files "${files}")
+  string(REPLACE "mingw64-" "" name "${package}")
+  if(files)
+    file(INSTALL ${files} DESTINATION "${CMAKE_INSTALL_PREFIX}/licencas/${name}")
+  endif()
+endforeach()

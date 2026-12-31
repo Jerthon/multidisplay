@@ -1,0 +1,13 @@
+# Atalho do menu. StartupWMClass repete o identificador da janela, que assim ganha este ícone.
+[Desktop Entry]
+Type=Application
+Name=MultiDisplay
+GenericName=Segunda tela
+Comment=Use um celular ou tablet como segunda tela, som, microfone e câmera
+Exec=multidisplay
+Icon=br.multidisplay.Host
+Terminal=false
+Categories=Qt;Utility;
+Keywords=monitor;tela;tablet;android;iphone;ipad;webcam;microfone;
+StartupNotify=true
+StartupWMClass=br.multidisplay.Host

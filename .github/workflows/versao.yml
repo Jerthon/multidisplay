@@ -1,0 +1,171 @@
+# Uma etiqueta v1.2.3 gera os pacotes, publica a versão com eles e atualiza a página.
+# Os instaladores do Windows, do macOS e do iPhone vêm de testes.yml, que os experimenta antes. Nenhum pacote
+# usa cache: o que vai para as pessoas é sempre compilado do zero. A chave do Android fica no ambiente versao
+# do GitHub, que só uma etiqueta v* consegue ler.
+name: Versão
+
+on:
+  push:
+    tags: ['v*']
+
+permissions: {}
+
+concurrency:
+  group: versao-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  MD_CPUS: 4
+  MD_JOBS: 4
+
+jobs:
+  conferir:
+    name: Confere a etiqueta
+    runs-on: ubuntu-26.04
+    environment: versao
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: A etiqueta é a versão do código e tem novidades escritas
+        run: |
+          versao=$(sed -nE 's/^ *VERSION ([0-9.]+)$/\1/p' CMakeLists.txt)
+          [ "$GITHUB_REF_NAME" = "v$versao" ] ||
+              { echo "::error file=CMakeLists.txt::A etiqueta é $GITHUB_REF_NAME, e o código está na versão $versao"; exit 1; }
+          grep -qx "## $versao" site/content/novidades.md ||
+              { echo "::error file=site/content/novidades.md::Falta a seção '## $versao'"; exit 1; }
+      - name: A chave do Android está registrada
+        env:
+          CHAVE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          SENHA: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          [ -n "$CHAVE" ] && [ -n "$SENHA" ] ||
+              { echo "::error::Falta a chave no ambiente versao. Veja tools/android-key.sh"; exit 1; }
+
+  testes:
+    name: Testes
+    needs: conferir
+    permissions:
+      contents: read
+    uses: ./.github/workflows/testes.yml
+
+  computador:
+    name: Pacote ${{ matrix.formato }}
+    needs: conferir
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    strategy:
+      matrix:
+        include:
+          - formato: rpm
+            area: kde
+          - formato: deb
+            area: ubuntu
+    env:
+      MD_DESKTOP: ${{ matrix.area }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Prepara
+        run: tools/dev.sh cmake --preset release
+      - name: Compila, empacota e confere em um sistema limpo
+        run: tools/package-test.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pacote-${{ matrix.formato }}
+          path: build/pacotes/${{ matrix.formato }}/atual/*.${{ matrix.formato }}
+          if-no-files-found: error
+          retention-days: 7
+
+  android:
+    name: Aplicativo ${{ matrix.nome }}
+    needs: conferir
+    runs-on: ubuntu-26.04
+    environment: versao
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    strategy:
+      matrix:
+        include:
+          - nome: principal
+            antigo: false
+            saida: build
+            final: ''
+          - nome: antigo
+            antigo: true
+            saida: build/antigo
+            final: -antigo
+    env:
+      ANTIGO: ${{ matrix.antigo }}
+      PACOTE: apps/android/app/${{ matrix.saida }}/outputs/apk/release/app-release.apk
+      FINAL: ${{ matrix.final }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Instala o NDK do projeto
+        run: |
+          ndk=$(sed -nE 's/.*ndkVersion = "(.*)"/\1/p' apps/android/app/build.gradle.kts)
+          echo y | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$ndk" >/dev/null
+      - name: Compila e assina
+        env:
+          CHAVE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          MD_ANDROID_KEYSTORE: ${{ runner.temp }}/multidisplay.p12
+          MD_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          (umask 077 && base64 -d <<<"$CHAVE" >"$MD_ANDROID_KEYSTORE")
+          tools/android.sh "-Pmultidisplay.antigo=$ANTIGO" "-Pmultidisplay.jobs=$MD_JOBS" :app:assembleRelease
+          rm "$MD_ANDROID_KEYSTORE"
+      - name: Confere a assinatura
+        run: |
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$PACOTE"
+          mv "$PACOTE" "MultiDisplay-${GITHUB_REF_NAME#v}$FINAL.apk"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pacote-android-${{ matrix.nome }}
+          path: MultiDisplay-*.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  publicar:
+    name: Publica
+    needs: [testes, computador, android]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # cria a versão
+      id-token: write # assina o atestado de origem dos arquivos
+      attestations: write # e o guarda
+      actions: write # pede a montagem da página
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: pacote-*
+          path: pacotes
+          merge-multiple: true
+      - name: Soma os arquivos e separa as novidades
+        run: |
+          (cd pacotes && sha256sum -- * | tee ../SHA256SUMS)
+          mv SHA256SUMS pacotes/
+          awk -v titulo="## ${GITHUB_REF_NAME#v}" '/^## / { dentro = ($0 == titulo); next } dentro' \
+              site/content/novidades.md >novidades.md
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: pacotes/*
+      - name: Publica a versão e atualiza a página
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+              --title "MultiDisplay ${GITHUB_REF_NAME#v}" --notes-file novidades.md pacotes/*
+          gh workflow run pagina.yml --repo "$GITHUB_REPOSITORY" --ref main

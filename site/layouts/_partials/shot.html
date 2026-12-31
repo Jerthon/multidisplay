@@ -1,0 +1,11 @@
+{{- /* Uma foto do programa. `device` a emoldura como a tela do aparelho; `dark` é a versão para o tema escuro. */ -}}
+{{- $light := resources.Get .light -}}
+{{- $size := printf `width="%d" height="%d"` (div $light.Width 2) (div $light.Height 2) -}}
+<figure class="shot{{ if .device }} device{{ end }}">
+  <picture>
+    {{- with .dark }}
+    <source srcset="{{ ((resources.Get .).Resize (printf "%dx webp q88" $light.Width)).RelPermalink }}" media="(prefers-color-scheme: dark)">
+    {{- end }}
+    <img src="{{ ($light.Resize (printf "%dx webp q88" $light.Width)).RelPermalink }}" {{ $size | safeHTMLAttr }} alt="{{ .alt }}" loading="lazy" decoding="async">
+  </picture>
+</figure>

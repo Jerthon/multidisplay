@@ -1,0 +1,18 @@
+{{- /* Um documento aponta para o arquivo do outro, como no GitHub. Link sem destino para a montagem. */ -}}
+{{- $url := urls.Parse .Destination -}}
+{{- $href := .Destination -}}
+{{- if and $url.Path (not $url.IsAbs) -}}
+  {{- $path := strings.TrimSuffix "README.md" $url.Path | default "." -}}
+  {{- if in site.Params.repositoryOnly (path.Base $path) -}}
+    {{- $href = printf "%s/blob/main/docs/%s" site.Params.repository (path.Base $path) -}}
+  {{- else -}}
+    {{- with .PageInner.GetPage $path -}}
+      {{- $href = .RelPermalink -}}
+      {{- with $url.Fragment -}}{{- $href = printf "%s#%s" $href . -}}{{- end -}}
+    {{- else -}}
+      {{- errorf "%s: link sem destino: %s" .PageInner.File.Path .Destination -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+<a href="{{ $href }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text }}</a>
+{{- /* sem quebra de linha no fim */ -}}

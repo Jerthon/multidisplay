@@ -1,0 +1,29 @@
+{{- /*
+  A mesa. Sem JavaScript, é um desenho parado, com o tablet à direita e a conversa nele. As duas telas
+  mostram a mesma área de trabalho, cada uma no seu lugar: por isso a conversa é desenhada nas duas.
+*/ -}}
+{{- define "_partials/chat.html" -}}
+<div class="window chat"><p>Conversa</p><span>Começamos em cinco minutos</span><span>A pauta já está aqui</span></div>
+{{- end -}}
+<figure class="desk">
+  <div class="scene">
+    <div class="screen monitor" aria-hidden="true">
+      <div class="glass">
+        <div class="window paper">
+          <p>Pauta da reunião.odt</p>
+          <b>Pauta da reunião</b>
+          <ol><li>Resultados do trimestre</li><li>Entregas da próxima semana</li><li>Quem cobre as férias de janeiro</li><li>Assuntos gerais</li></ol>
+          <i>Cada assunto tem dez minutos. O que passar disso fica para depois, em grupos menores.</i>
+        </div>
+        {{ partial "chat.html" }}
+        <div class="taskbar"><i></i><i></i><i></i></div>
+      </div>
+    </div>
+    <div class="screen tablet"><div class="glass" aria-hidden="true">{{ partial "chat.html" }}</div></div>
+    <div class="contact"></div>
+    <div class="mark"></div><div class="mark"></div>
+    <div class="grip"></div>
+  </div>
+  <figcaption>Uma conversa no tablet e o documento no monitor, na mesma área de trabalho.</figcaption>
+</figure>
+{{ partial "script.html" "desk" }}

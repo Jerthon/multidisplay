@@ -1,0 +1,36 @@
+// O que o Windows mostra de cada programa: nome, versão e ícone. Preenchido por md_describe().
+#pragma code_page(65001)
+#include <winver.h>
+
+#if @MD_IS_PROGRAM@
+1 ICON "@PROJECT_SOURCE_DIR@/assets/icones/multidisplay.ico"
+1 24 "@PROJECT_SOURCE_DIR@/packaging/windows/programa.manifest"
+#endif
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION @PROJECT_VERSION_MAJOR@,@PROJECT_VERSION_MINOR@,@PROJECT_VERSION_PATCH@,0
+PRODUCTVERSION @PROJECT_VERSION_MAJOR@,@PROJECT_VERSION_MINOR@,@PROJECT_VERSION_PATCH@,0
+FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+FILEFLAGS 0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "041604B0"
+    BEGIN
+      VALUE "CompanyName", "MultiDisplay"
+      VALUE "FileDescription", "@MD_DESCRIPTION@"
+      VALUE "FileVersion", "@PROJECT_VERSION@"
+      VALUE "InternalName", "@MD_TARGET@"
+      VALUE "LegalCopyright", "Copyright 2026 Jerthon. Licença Apache 2.0."
+      VALUE "OriginalFilename", "@MD_FILE@"
+      VALUE "ProductName", "MultiDisplay"
+      VALUE "ProductVersion", "@PROJECT_VERSION@"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x416, 1200
+  END
+END

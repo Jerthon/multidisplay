@@ -1,0 +1,18 @@
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+<header class="site-header">
+  <a class="brand" href="{{ site.Home.RelPermalink }}"{{ if .IsHome }} aria-current="page"{{ end }}>
+    <picture>
+      <source srcset="{{ (resources.Get "marca/logo-fundo-escuro.svg").RelPermalink }}" media="(prefers-color-scheme: dark)">
+      <img src="{{ (resources.Get "marca/logo-fundo-claro.svg").RelPermalink }}" alt="MultiDisplay" width="179" height="40">
+    </picture>
+  </a>
+  <nav aria-label="Principal">
+    <a href="{{ site.Home.RelPermalink }}#instalar">Instalar</a>
+    {{- $here := .RelPermalink }}
+    {{- $guide := site.GetPage "docs/guia-do-usuario" }}
+    <a href="{{ $guide.RelPermalink }}"{{ if eq $here $guide.RelPermalink }} aria-current="page"{{ end }}>Guia</a>
+    {{- $docs := site.GetPage "docs" }}
+    <a href="{{ $docs.RelPermalink }}"{{ if and (hasPrefix $here $docs.RelPermalink) (ne $here $guide.RelPermalink) }} aria-current="{{ cond (eq $here $docs.RelPermalink) "page" "true" }}"{{ end }}>Documentação</a>
+    <a href="{{ site.Params.repository }}">Código</a>
+  </nav>
+</header>

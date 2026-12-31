@@ -1,0 +1,15 @@
+{{- /*
+  Os arquivos da última versão, como o GitHub os descreve: endereço, tamanho e soma. Quem grava
+  data/release.json é a publicação da página; sem ele, o mapa vem vazio.
+*/ -}}
+{{- $found := dict -}}
+{{- with hugo.Data.release -}}
+  {{- $kinds := dict "exe" `\.exe$` "dmg" `\.dmg$` "rpm" `\.rpm$` "deb" `\.deb$` "old" `-antigo\.apk$` "apk" `\d\.apk$` "ios" `\.ipa$` -}}
+  {{- $found = dict "version" (strings.TrimPrefix "v" .tag_name) "page" .html_url -}}
+  {{- range $asset := .assets -}}
+    {{- range $kind, $pattern := $kinds -}}
+      {{- if findRE $pattern $asset.name 1 -}}{{- $found = merge $found (dict $kind $asset) -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $found -}}

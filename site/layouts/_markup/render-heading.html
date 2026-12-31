@@ -1,0 +1,3 @@
+<h{{ .Level }} id="{{ .Anchor }}">{{ .Text }}
+{{- if gt .Level 1 }} <a class="anchor" href="#{{ .Anchor }}" aria-label="Endereço desta seção">#</a>{{ end -}}
+</h{{ .Level }}>

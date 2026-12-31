@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Só a abertura, o logotipo e o ícone. As cores da interface estão em ui/Theme.kt. -->
+    <color name="window">#FFFFFF</color>
+    <color name="logo_frame">#071938</color>
+    <color name="logo_start">#075BFF</color>
+    <color name="logo_middle">#008FFF</color>
+    <color name="logo_end">#00C7EA</color>
+    <color name="launcher_background">#071938</color>
+</resources>

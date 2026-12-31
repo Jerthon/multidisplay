@@ -1,0 +1,20 @@
+# Exceções do ThreadSanitizer: só código de terceiros, uma por caso examinado.
+# race_top olha apenas a função que faz o acesso. Uma corrida nossa, mesmo dentro de um
+# callback chamado por essas bibliotecas, continua aparecendo.
+
+# usrsctp: contadores de janela, fila e temporizador consultados sem a trava da associação,
+# como no original do FreeBSD. São estimativas; a biblioteca os confere de novo sob a trava.
+race_top:usrsctplib
+
+# libdatachannel (rtc/utils.hpp): ao fechar, a cópia entre callbacks grava fora da trava um
+# optional de tupla vazia. Os dois lados gravam "vazio".
+race_top:rtc::synchronized_stored_callback
+race_top:std::_Optional_payload_base<std::tuple<> >
+
+# libjuice e DTLS: uma das travas do ciclo só é tomada no construtor, antes de outra thread
+# conhecer o objeto. A espera mútua não tem como acontecer.
+deadlock:rtc::impl::DtlsTransport::DtlsTransport
+
+# OpenSSL é um binário do sistema, sem instrumentação: a tabela de nomes dele é lida sem trava,
+# ordenada por operações atômicas que a ferramenta não enxerga.
+race:ossl_ht_get

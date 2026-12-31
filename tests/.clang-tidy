@@ -1,0 +1,11 @@
+# Nos testes as sementes são fixas para uma falha se repetir, programas do sistema são chamados de
+# propósito e um cálculo errado aparece como falha.
+InheritParentConfig: true
+Checks: >
+  -bugprone-command-processor,
+  -bugprone-implicit-widening-of-multiplication-result,
+  -bugprone-integer-division,
+  -bugprone-random-generator-seed,
+  -bugprone-unchecked-string-to-number-conversion,
+  -cert-err34-c,
+  -cppcoreguidelines-virtual-class-destructor

@@ -1,0 +1,3 @@
+{{- .Page.Store.Set "diagrams" true -}}
+{{- $js := resources.Get "terceiros/mermaid/mermaid.tiny.js" | fingerprint -}}
+<div class="diagram" data-library="{{ $js.RelPermalink }}"><pre>{{ .Inner }}</pre></div>

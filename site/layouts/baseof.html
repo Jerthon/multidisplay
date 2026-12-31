@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="{{ site.Language.Locale }}">
+<head>
+{{- /* O conteúdo vem antes: é nele que se descobre se a página tem diagramas. */ -}}
+{{- $body := .Content }}
+{{ partial "head.html" . }}
+</head>
+<body>
+{{ partial "header.html" . }}
+{{ block "main" . }}{{ end }}
+{{ partial "footer.html" . }}
+{{ block "scripts" . }}{{ end }}
+</body>
+</html>

@@ -1,0 +1,45 @@
+# Saídas de compilação
+/build/
+/out/
+/dist/
+/.cache/
+/compile_commands.json
+CMakeUserPresets.json
+__pycache__/
+
+# Página
+/site/resources/
+/site/data/release.json
+.hugo_build.lock
+
+# Android
+/apps/android/.gradle/
+/apps/android/.kotlin/
+/apps/android/build/
+/apps/android/app/build/
+/apps/android/app/.cxx/
+/apps/android/local.properties
+/apps/android/third_party/
+*.apk
+*.aab
+
+# iPhone e iPad
+*.ipa
+*.mobileprovision
+
+# Material sensível nunca entra no repositório
+*.pem
+*.key
+*.p12
+ANDROID_KEYSTORE_*
+*.pfx
+*.jks
+*.keystore
+.env
+.env.*
+
+# Ferramentas e sistema
+.idea/
+.vscode/
+*.swp
+.DS_Store

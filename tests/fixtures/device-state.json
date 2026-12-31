@@ -1,0 +1,35 @@
+{
+  "state": {
+    "phase": "connected",
+    "route": "usb",
+    "host": "Mesa da sala é aqui",
+    "host_id": "00ff00ff",
+    "address": "192.168.0.10:47800",
+    "code": "012345",
+    "reason": "link_lost",
+    "features": {
+      "screen": {"state": "on", "reason": "none", "wanted": true},
+      "touch": {"state": "requested", "reason": "none", "wanted": true},
+      "playback": {"state": "off", "reason": "background", "wanted": true},
+      "microphone": {"state": "off", "reason": "permission_denied", "wanted": false},
+      "camera": {"state": "unavailable", "reason": "unsupported", "wanted": false}
+    },
+    "approvals": ["microphone", "camera"],
+    "names": {"speakers": "Tablet", "microphone": "MultiDisplay Microphone", "camera": "MultiDisplay Camera"},
+    "screen": {"display": {"w": 1920, "h": 1200}, "video": {"w": 1920, "h": 1200}, "fps": 60},
+    "quality": {"video": {"w": 1280, "h": 800}, "fps": 30, "bitrate": 4000000, "cause": "congestion"},
+    "profile": "reading",
+    "camera": {"front": false, "height": 1080},
+    "latency_ms": 42.5,
+    "rtt_ms": 3.25
+  },
+  "phases": ["idle", "connecting", "comparing_code", "awaiting_host", "connected", "suspended", "reconnecting"],
+  "features": ["screen", "touch", "playback", "microphone", "camera"],
+  "feature_states": ["unavailable", "off", "requested", "on"],
+  "profiles": ["automatic", "reading", "fluidity"],
+  "reasons": [
+    "none", "user_request", "permission_denied", "sensor_busy", "unsupported", "link_lost", "unreachable",
+    "background", "locked", "revoked", "timeout", "protocol_error", "not_paired", "busy", "congestion", "thermal",
+    "performance", "replaced", "internal"
+  ]
+}

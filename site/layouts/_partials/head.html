@@ -1,0 +1,36 @@
+{{- $title := partial "title.html" . -}}
+{{- $description := site.Params.description -}}
+{{- if .IsPage -}}
+  {{- with findRE `(?s)<p>.*?</p>` .Content 1 -}}{{- $description = index . 0 | plainify | htmlUnescape | truncate 160 -}}{{- end -}}
+{{- end -}}
+{{- $fullTitle := cond .IsHome "MultiDisplay: o tablet como segundo monitor" (printf "%s | MultiDisplay" $title) -}}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{{- /* A página só usa o que vem dela mesma. O Mermaid escreve estilos dentro do desenho; o servidor local põe um script a mais. */ -}}
+{{- if not hugo.IsServer }}
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; font-src 'self'; script-src 'self'; style-src 'self'{{ if .Store.Get "diagrams" }} 'unsafe-inline'{{ end }}; base-uri 'none'; form-action 'none'">
+{{- end }}
+<title>{{ $fullTitle }}</title>
+<meta name="description" content="{{ $description }}">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="{{ .Permalink }}">
+{{- range slice "atkinson-hyperlegible-next" "montserrat-bold" }}
+<link rel="preload" as="font" type="font/woff2" href="{{ (resources.Get (printf "fonts/%s.woff2" .)).RelPermalink }}" crossorigin>
+{{- end }}
+{{- $css := resources.Get "css/site.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+<link rel="icon" type="image/svg+xml" href="{{ (resources.Get "imagens/icone.svg" | fingerprint).RelPermalink }}">
+<link rel="icon" type="image/png" sizes="48x48" href="{{ (resources.Get "marca/icones/48.png").RelPermalink }}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="MultiDisplay">
+<meta property="og:title" content="{{ $fullTitle }}">
+<meta property="og:description" content="{{ $description }}">
+<meta property="og:url" content="{{ .Permalink }}">
+{{- with resources.Get "imagens/social.png" }}
+<meta property="og:image" content="{{ .Permalink }}">
+<meta property="og:image:width" content="{{ .Width }}">
+<meta property="og:image:height" content="{{ .Height }}">
+<meta property="og:image:alt" content="Um monitor e um tablet encostados, com uma janela atravessando de um para o outro">
+<meta name="twitter:card" content="summary_large_image">
+{{- end }}

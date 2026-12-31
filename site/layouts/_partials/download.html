@@ -1,0 +1,8 @@
+{{- /* Antes da primeira versão, o botão leva à lista de arquivos do GitHub, e o final do nome diz qual escolher. */ -}}
+{{- $address := printf "%s/releases/latest" site.Params.repository -}}
+{{- $detail := printf "arquivo %s" .ending -}}
+{{- with .file -}}
+  {{- $address = .browser_download_url -}}
+  {{- $detail = printf "%s MB" (lang.FormatNumber 1 (div .size 1000000.0)) -}}
+{{- end }}
+<p class="download"><a class="button" href="{{ $address }}">{{ .text }}</a> <span>{{ $detail }}</span></p>

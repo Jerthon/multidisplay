@@ -1,0 +1,15 @@
+# Cabo USB direto pelo Android Open Accessory, com a libusb. No Windows, ela só alcançaria o aparelho com
+# um driver próprio, assinado pela Microsoft: lá o cabo serve pela rede que o próprio aparelho cria.
+add_library(md_usb STATIC src/accessory.cpp src/cable_state.cpp)
+add_library(md::usb ALIAS md_usb)
+target_include_directories(md_usb PUBLIC include)
+target_link_libraries(md_usb PUBLIC md::transport PRIVATE md_warnings)
+if(MD_SYSTEM STREQUAL "windows")
+  target_sources(md_usb PRIVATE src/windows/usb_host.cpp)
+else()
+  target_sources(md_usb PRIVATE src/usb_host.cpp src/${MD_SYSTEM}/attributes.cpp)
+  target_link_libraries(md_usb PRIVATE md_libusb)
+endif()
+if(MD_SYSTEM STREQUAL "macos")
+  target_link_libraries(md_usb PRIVATE md::macos_base "-framework IOKit")
+endif()

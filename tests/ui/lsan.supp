@@ -1,0 +1,3 @@
+# Caches de fontes e de tipos do Qt que duram o processo inteiro.
+leak:libfontconfig
+leak:libQt6

@@ -1,0 +1,14 @@
+# Módulos que a própria libpipewire carrega e não libera por completo ao descarregar.
+leak:pw_context_load_module
+# O módulo de tempo real fala com o RTKit pela libdbus, que guarda a última mensagem para reaproveitar.
+# A biblioteca é descarregada com ele, e a mensagem se perde. Das nossas chamadas, só a da câmera passa
+# por esta função, e ela não reserva memória.
+leak:flush_all_queues
+# Tema GTK que o Qt usa no GNOME: guarda cores e fontes até o programa terminar.
+leak:libqgtk3.so
+leak:libpangoft2
+# Ao encerrar a thread de desenho, o Qt reabre o FreeType para soltar as fontes e não o fecha de novo.
+leak:QFreetypeFace::cleanup
+# Se o PipeWire cai enquanto o formato é negociado, o elemento pipewiresrc desiste sem soltar as listas
+# de formatos que montou. É do plugin do GStreamer, e só acontece uma vez por queda.
+leak:gst_pipewire_src_negotiate

@@ -1,0 +1,21 @@
+# Acesso do MultiDisplay ao aparelho Android no cabo USB. A marca "uaccess" dá a permissão só a quem
+# está com a sessão ativa na frente do computador, e a retira quando a sessão troca.
+ACTION=="remove", GOTO="multidisplay_fim"
+SUBSYSTEM!="usb", GOTO="multidisplay_fim"
+ENV{DEVTYPE}!="usb_device", GOTO="multidisplay_fim"
+
+# Aparelho que já entrou no modo acessório.
+ATTR{idVendor}=="18d1", ATTR{idProduct}=="2d00|2d01|2d04|2d05", TAG+="uaccess", GOTO="multidisplay_fim"
+
+# Aparelho em modo comum, que ainda precisa receber o pedido para mudar de modo: só os que oferecem
+# transferência de arquivos (MTP) ou depuração, como o programa também exige.
+ENV{ID_USB_INTERFACES}=="*:060101:*|*:ff4201:*", TAG+="uaccess", GOTO="multidisplay_fim"
+
+# Fabricantes de celulares, quando o aparelho não expõe nada além de funções próprias. Discos,
+# teclados, impressoras e adaptadores das mesmas marcas ficam de fora. As duas listas repetem as de
+# platform/usb/src/accessory.cpp.
+ENV{ID_USB_INTERFACES}=="*:01*|*:02*|*:03*|*:07*|*:08*|*:09*|*:0e*|*:e0*", GOTO="multidisplay_fim"
+ATTR{idVendor}=="18d1|04e8|22b8|2717|22d9|2a70|12d1|0fce", TAG+="uaccess"
+ATTR{idVendor}=="1004|0bb4|19d2|1bbb|2d95|2e04|0e8d|339b", TAG+="uaccess"
+
+LABEL="multidisplay_fim"

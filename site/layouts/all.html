@@ -1,0 +1,28 @@
+{{ define "main" }}
+{{- $contents := index (findRE `(?s)<ul>.*</ul>` .TableOfContents 1) 0 | safeHTML }}
+{{- $long := gt (len .Fragments.Identifiers) 4 }}
+<div class="docs">
+  {{ partial "docs-menu.html" . }}
+  <main id="conteudo" class="prose">
+    {{- if $long }}
+    <details class="contents">
+      <summary>Nesta página</summary>
+      {{ $contents }}
+    </details>
+    {{- end }}
+    {{ .Content }}
+  </main>
+  {{- if $long }}
+  <nav class="contents" aria-labelledby="nesta-pagina">
+    <h2 id="nesta-pagina">Nesta página</h2>
+    {{ $contents }}
+  </nav>
+  {{- end }}
+</div>
+{{ end }}
+{{ define "scripts" }}
+{{- partial "script.html" "copy" }}
+{{- if .Store.Get "diagrams" }}
+{{ partial "script.html" "diagrams" }}
+{{- end }}
+{{ end }}

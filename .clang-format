@@ -1,0 +1,37 @@
+# Estilo único para todo o C++ do projeto; `tools/format.sh` aplica e confere.
+BasedOnStyle: LLVM
+Language: Cpp
+Standard: c++20
+IndentWidth: 4
+AccessModifierOffset: -2
+ColumnLimit: 100
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: WithoutElse
+AllowShortCaseLabelsOnASingleLine: true
+AllowShortLoopsOnASingleLine: true
+BreakTemplateDeclarations: Leave
+DerivePointerAlignment: false
+PointerAlignment: Left
+# Os comentários são quebrados à mão, para a frase continuar legível.
+ReflowComments: Never
+# Biblioteca padrão, sistema e terceiros e, por último, o próprio projeto.
+IncludeBlocks: Regroup
+IncludeCategories:
+  - Regex: '^<[a-z_0-9]+>$'
+    Priority: 1
+  # Os outros arquivos do Windows usam o que estes definem, sem os incluir.
+  - Regex: '^<(winsock2|ws2tcpip)\.h>$'
+    Priority: 2
+    SortPriority: 2
+  - Regex: '^<windows\.h>$'
+    Priority: 2
+    SortPriority: 3
+  - Regex: '^<.*'
+    Priority: 2
+    SortPriority: 4
+  - Regex: '^".*'
+    Priority: 3
+    SortPriority: 5
+SpaceAfterTemplateKeyword: true
+FixNamespaceComments: true
+InsertNewlineAtEOF: true

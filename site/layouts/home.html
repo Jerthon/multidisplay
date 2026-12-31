@@ -1,0 +1,186 @@
+{{ define "main" }}
+{{- $release := partial "release.html" . }}
+{{- $releases := printf "%s/releases" site.Params.repository }}
+{{- $guide := (site.GetPage "docs/guia-do-usuario").RelPermalink }}
+<main id="conteudo">
+  <section class="hero">
+    <div class="pitch">
+      <h1>O tablet da gaveta vira o seu segundo monitor</h1>
+      <p class="lead">O MultiDisplay dá ao seu computador mais uma tela, em um celular ou tablet. Ela também responde ao toque, toca o som do computador e serve de microfone e câmera. Pelo cabo ou pelo Wi-Fi, sem conta e sem nuvem.</p>
+      <p class="actions">
+        <a class="button" href="#instalar">Baixar{{ with $release.version }} a versão {{ . }}{{ end }}</a>
+        <a href="{{ $guide }}">Ler o guia</a>
+      </p>
+      <p class="note">Grátis e de código aberto. Para Windows, macOS e Linux, com Android, iPhone e iPad.</p>
+    </div>
+    {{ partial "desk.html" . }}
+  </section>
+
+  <section class="parts" aria-labelledby="partes">
+    <h2 id="partes">O aparelho inteiro a serviço do computador</h2>
+    <p>Ligue só o que precisar, e mude quando quiser.</p>
+    <dl>
+      <div><dt>Tela</dt><dd><strong>Mais um monitor</strong> Ele entra nos ajustes de tela ao lado dos seus, e as janelas passam de um para o outro.</dd></div>
+      <div><dt>Toque</dt><dd><strong>Uma tela de toque</strong> Os dedos controlam a segunda tela, e só ela.</dd></div>
+      <div><dt>Alto-falante</dt><dd><strong>O som do computador</strong> Reuniões, músicas e avisos tocam no aparelho.</dd></div>
+      <div><dt>Microfone</dt><dd><strong>Um microfone sem fio</strong> Para qualquer programa, com um botão para calar nos dois lados.</dd></div>
+      <div><dt>Câmera</dt><dd><strong>Uma webcam</strong> A frontal ou a traseira, com uma prévia só para você.</dd></div>
+    </dl>
+    <p>Dá para usar até quatro aparelhos ao mesmo tempo, cada um com a própria tela. Algumas funções <a href="#compatibilidade">mudam de um sistema para outro</a>.</p>
+  </section>
+
+  <section class="tour" aria-label="Como é por dentro">
+    <div class="tour-row">
+      <div>
+        <h2>Uma mesa no computador</h2>
+        <p>A janela mostra os seus monitores e a tela de cada aparelho. Arraste a do tablet para onde ele está de verdade: ela corre pela borda do monitor e se prende nas pontas e no centro.</p>
+        <p>O lugar e as funções que você deixou ligadas ficam guardados. Na próxima vez, basta conectar.</p>
+      </div>
+      {{ partial "shot.html" (dict "light" "imagens/janela-clara.png" "dark" "imagens/janela-escura.png" "alt" "Janela do MultiDisplay no computador, com um monitor e um tablet lado a lado e as chaves de tela, toque, som, microfone e câmera") }}
+    </div>
+    <div class="tour-row reversed">
+      <div>
+        <h2>Só a imagem no aparelho</h2>
+        <p>O painel com as funções fica escondido na borda e abre com um toque. O resto da tela é da área de trabalho.</p>
+        <p>Microfone e câmera só ligam com a sua permissão, dada no próprio aparelho, e os dois lados mostram quando estão em uso.</p>
+      </div>
+      {{ partial "shot.html" (dict "light" "imagens/painel.png" "device" true "alt" "Tablet com a agenda do computador na tela e, à direita, o painel do MultiDisplay com as chaves de tela, toque, som, microfone e câmera") }}
+    </div>
+  </section>
+
+  <section class="routes" aria-labelledby="conexao">
+    <h2 id="conexao">Pelo cabo ou pelo Wi-Fi</h2>
+    <div class="table">
+      <table>
+        <thead><tr><td></td><th scope="col">Cabo USB</th><th scope="col">Wi-Fi</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Para começar</th><td>Ligue o cabo e escolha <b>Conectar</b>. A depuração USB fica desligada.</td><td>Aponte o aparelho para o código que o computador mostra.</td></tr>
+          <tr><th scope="row">Durante o uso</th><td>A imagem não depende do sinal, e a bateria carrega.</td><td>O aparelho fica solto. Uma rede de 5&nbsp;GHz deixa a imagem mais firme.</td></tr>
+          <tr><th scope="row">Prefira quando</th><td>o aparelho é antigo, a rede é de visitantes ou o assunto é delicado.</td><td>o aparelho muda de lugar com você.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Nos dois casos a conexão é criptografada, e um aparelho novo só entra depois que você o confirma no computador.</p>
+    <p>O cabo serve aos aparelhos Android. No Windows, ele usa o compartilhamento de internet por USB, que <a href="{{ $guide }}#pelo-cabo-usb">o guia mostra como ligar</a>. O iPhone e o iPad conectam pelo Wi-Fi.</p>
+  </section>
+
+  <section class="install" aria-labelledby="instalar">
+    <h2 id="instalar">Instalar</h2>
+    <ol class="steps">
+      <li>
+        <h3>No computador</h3>
+        <div class="choices">
+          <div>
+            <h4>Windows 10 e 11</h4>
+            {{- partial "download.html" (dict "file" $release.exe "text" "Baixar para o Windows" "ending" ".exe") }}
+            <p>Abra o arquivo e siga os passos. Se o Windows disser que protegeu o computador, escolha <b>Mais informações</b> e <b>Executar assim mesmo</b>. Ele também pergunta sobre o driver da segunda tela: escolha <b>Instalar</b>.</p>
+          </div>
+          <div>
+            <h4>macOS 13.3 ou mais novo</h4>
+            {{- partial "download.html" (dict "file" $release.dmg "text" "Baixar para o Mac" "ending" ".dmg") }}
+            <p>Abra o arquivo e arraste o MultiDisplay para <b>Aplicativos</b>. O macOS bloqueia a primeira abertura: em <b>Ajustes do Sistema</b>, <b>Privacidade e Segurança</b>, escolha <b>Abrir Mesmo Assim</b>.</p>
+          </div>
+          <div>
+            <h4>Fedora 44</h4>
+            {{- partial "download.html" (dict "file" $release.rpm "text" "Baixar para o Fedora" "ending" ".rpm") }}
+            <p>Na pasta do arquivo, abra o terminal e rode:</p>
+            {{- partial "command.html" (dict "run" "sudo dnf install" "file" (printf "./%s" (or $release.rpm.name "multidisplay-host-*.rpm"))) }}
+          </div>
+          <div>
+            <h4>Ubuntu 26.04 LTS</h4>
+            {{- partial "download.html" (dict "file" $release.deb "text" "Baixar para o Ubuntu" "ending" ".deb") }}
+            <p>Na pasta do arquivo, abra o terminal e rode:</p>
+            {{- partial "command.html" (dict "run" "sudo apt install" "file" (printf "./%s" (or $release.deb.name "multidisplay-host_*.deb"))) }}
+          </div>
+        </div>
+      </li>
+      <li id="no-aparelho">
+        <h3>No aparelho</h3>
+        <div class="choices">
+          <div>
+            <h4>Android 11 ou mais novo</h4>
+            {{- partial "download.html" (dict "file" $release.apk "text" "Baixar para Android" "ending" ".apk") }}
+            <p>Abra o arquivo no aparelho. Se o Android perguntar, permita instalar por esse navegador.</p>
+          </div>
+          <div>
+            <h4>Android 5.1 a 10</h4>
+            {{- partial "download.html" (dict "file" $release.old "text" "Baixar para Android antigo" "ending" "-antigo.apk") }}
+            <p>O navegador de um aparelho muito antigo pode não abrir esta página. Nesse caso, baixe no computador e copie o arquivo pelo cabo.</p>
+          </div>
+          <div>
+            <h4>iPhone e iPad com o sistema 16.4 ou mais novo</h4>
+            {{- partial "download.html" (dict "file" $release.ios "text" "Baixar para iPhone e iPad" "ending" ".ipa") }}
+            <p>Baixe no computador e instale pelo cabo, com a sua conta da Apple. O <a href="{{ $guide }}#instalar-no-iphone-e-no-ipad">guia mostra como</a>.</p>
+          </div>
+        </div>
+        <div class="phone">
+          {{- $here := printf "%s#no-aparelho" .Permalink }}
+          {{- with images.QR $here (dict "level" "medium" "scale" 6) }}
+          <img src="{{ .RelPermalink }}" width="132" height="132" alt="Código que abre esta página no aparelho" loading="lazy">
+          {{- end }}
+          <p class="qr-hint">Para baixar direto no Android, aponte a câmera do aparelho para o código e abra esta página nele.</p>
+        </div>
+      </li>
+      <li>
+        <h3>Conecte os dois</h3>
+        <p>Abra o <b>MultiDisplay</b> no computador e no aparelho. Pelo cabo, escolha <b>Conectar</b> na linha do aparelho. Pelo Wi-Fi, escolha <b>Conectar por Wi-Fi</b> e leia o código com o aparelho.</p>
+        <p>Se o computador perguntar pela tela, aceite: ela já faz parte da sua área de trabalho. O <a href="{{ $guide }}#conectar-pela-primeira-vez">guia mostra cada passo</a>.</p>
+      </li>
+    </ol>
+    {{- if $release.version }}
+    <details class="verify">
+      <summary>Conferir os arquivos baixados</summary>
+      <p>Estas são as somas SHA-256 da versão {{ $release.version }}. Compare com a do arquivo que você baixou, calculada por <code>Get-FileHash</code> no PowerShell do Windows, <code>shasum -a 256</code> no macOS ou <code>sha256sum</code> no Linux.</p>
+      <dl>
+        {{- range slice "exe" "dmg" "rpm" "deb" "apk" "old" "ios" }}
+        {{- with index $release . }}
+        <div><dt>{{ .name }}</dt><dd><code>{{ strings.TrimPrefix "sha256:" .digest }}</code></dd></div>
+        {{- end }}
+        {{- end }}
+      </dl>
+      <p>Cada arquivo também leva um atestado de que foi compilado no GitHub a partir do código público. O programa <code>gh</code> confere:</p>
+      {{- partial "command.html" (dict "run" "gh attestation verify" "file" $release.exe.name "then" (printf "--repo %s" (strings.TrimPrefix "https://github.com/" site.Params.repository))) }}
+      <p>As versões anteriores ficam na <a href="{{ $releases }}">lista de versões</a>, e o que mudou em cada uma, em <a href="{{ (site.GetPage "novidades").RelPermalink }}">novidades</a>.</p>
+    </details>
+    {{- end }}
+  </section>
+
+  <section class="privacy" aria-labelledby="privacidade">
+    <h2 id="privacidade">A sua tela não passa por ninguém</h2>
+    <div>
+      <p>Não há servidor no meio do caminho. A imagem, o som e a voz vão de um equipamento ao outro, pelo cabo ou pela sua rede.</p>
+      <ul>
+        <li>Nada é gravado: nem a tela, nem o som, nem um histórico de uso.</li>
+        <li>Não há conta, telemetria nem anúncio.</li>
+        <li>Com o computador bloqueado, toque, microfone e câmera fazem uma pausa.</li>
+        <li>O código é aberto, com testes que qualquer pessoa pode repetir.</li>
+      </ul>
+      <p><a href="{{ (site.GetPage "docs/seguranca-e-privacidade").RelPermalink }}">Ler sobre segurança e privacidade</a></p>
+    </div>
+  </section>
+
+  <section class="support" aria-labelledby="compatibilidade">
+    <h2 id="compatibilidade">O que cada sistema oferece</h2>
+    <div class="table">
+      <table>
+        <thead><tr><th scope="col">No computador</th><th scope="col">Funções</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Windows 10 e 11</th><td>Todas. O microfone precisa de um cabo de áudio virtual, como o VB-CABLE, e a câmera precisa do Windows 11.</td></tr>
+          <tr><th scope="row">macOS 13.3 ou mais novo</th><td>Tela, toque, som e microfone. O toque age como um mouse, e o microfone precisa do BlackHole, que é grátis.</td></tr>
+          <tr><th scope="row">Fedora 44 com KDE Plasma 6</th><td>Todas.</td></tr>
+          <tr><th scope="row">Fedora 44 e Ubuntu 26.04 LTS com GNOME 50</th><td>Todas. A segunda tela se fecha enquanto o computador está bloqueado.</td></tr>
+        </tbody>
+        <thead><tr><th scope="col">No aparelho</th><th scope="col">Conexão</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Android 5.1 ou mais novo</th><td>Cabo ou Wi-Fi.</td></tr>
+          <tr><th scope="row">iPhone e iPad com o sistema 16.4 ou mais novo</th><td>Wi-Fi, com o aplicativo aberto.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>No Linux, o cabo já foi usado com um tablet de verdade. O Windows, o macOS, o iPhone e o iPad são novos e só passaram por testes automáticos. Funcionou, ou não, no seu? <a href="{{ site.Params.repository }}/issues">Conte como foi</a>.</p>
+  </section>
+</main>
+{{ end }}
+{{ define "scripts" }}
+{{- partial "script.html" "copy" }}
+{{ end }}

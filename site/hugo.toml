@@ -1,0 +1,55 @@
+# Configuração da página do projeto. tools/site.sh baixa a versão certa do Hugo e monta tudo em build/site.
+baseURL = 'https://jerthon.github.io/multidisplay/'
+title = 'MultiDisplay'
+locale = 'pt-BR'
+defaultContentLanguage = 'pt-br'
+disableKinds = ['rss', 'taxonomy', 'term']
+
+[params]
+repository = 'https://github.com/Jerthon/multidisplay'
+description = 'Um celular ou tablet como segundo monitor do Windows, do macOS ou do Linux, com toque, som, microfone e câmera. Sem conta e sem nuvem.'
+# Documentos que ficam só no repositório: um link para eles leva ao GitHub.
+repositoryOnly = ['MultiDisplay_PRD_v2.0.md']
+
+# A ordem dos documentos no menu. O nome de cada um é o título dele.
+[[params.docs]]
+title = 'Para usar'
+pages = ['guia-do-usuario', 'seguranca-e-privacidade']
+[[params.docs]]
+title = 'Para desenvolver'
+pages = ['arquitetura', 'protocolo', 'decisoes', 'compilacao', 'homologacao']
+
+[markup.goldmark.parser]
+# Os mesmos endereços de seção do GitHub: um link serve nos dois lugares.
+autoIDType = 'github'
+[markup.tableOfContents]
+startLevel = 2
+endLevel = 3
+
+[module]
+[[module.mounts]]
+source = 'content'
+target = 'content'
+# Os documentos moram em docs/, junto do código.
+[[module.mounts]]
+source = '../docs'
+target = 'content/docs'
+files = ['! MultiDisplay_PRD_v2.0.md', '! decisoes/README.md', '**.md']
+[[module.mounts]]
+source = '../docs/decisoes/README.md'
+target = 'content/docs/decisoes/_index.md'
+[[module.mounts]]
+source = 'assets'
+target = 'assets'
+[[module.mounts]]
+source = '../assets'
+target = 'assets/marca'
+[[module.mounts]]
+source = '../build/site-terceiros'
+target = 'assets/terceiros'
+[[module.mounts]]
+source = 'layouts'
+target = 'layouts'
+[[module.mounts]]
+source = 'data'
+target = 'data'

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- No escuro, o logotipo usa a versão para fundo escuro, como em assets/. -->
+    <color name="window">#071938</color>
+    <color name="logo_frame">#FFFFFF</color>
+    <color name="logo_start">#0085FF</color>
+    <color name="logo_middle">#00BEFA</color>
+    <color name="logo_end">#00E6FB</color>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Identidade que o MultiDisplay Host apresenta pelo cabo. -->
+<resources>
+    <usb-accessory manufacturer="MultiDisplay" model="MultiDisplay Host" version="1.0" />
+</resources>

@@ -1,0 +1,5 @@
+{{- /* Os documentos de docs/ não têm cabeçalho próprio: o título é a primeira linha deles. */ -}}
+{{- $title := .Title -}}
+{{- if not $title -}}{{- $title = index (findRESubmatch `(?m)^# (.+)$` .RawContent 1) 0 1 -}}{{- end -}}
+{{- $title = $title | markdownify | plainify | htmlUnescape -}}
+{{- return $title -}}

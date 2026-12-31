@@ -1,0 +1,6 @@
+{{ define "main" }}
+<main id="conteudo" class="prose not-found">
+  <h1>Esta página não existe</h1>
+  <p>O endereço pode ter mudado. Comece pelo <a href="{{ (site.GetPage "docs/guia-do-usuario").RelPermalink }}">guia do usuário</a>, pela <a href="{{ (site.GetPage "docs").RelPermalink }}">lista de documentos</a> ou pela <a href="{{ site.Home.RelPermalink }}">página inicial</a>.</p>
+</main>
+{{ end }}

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- O CMake preenche a versão, e o Xcode, o que está entre $(). -->
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key>
+  <string>pt-BR</string>
+  <key>CFBundleLocalizations</key>
+  <array>
+    <string>pt-BR</string>
+  </array>
+  <key>CFBundleDisplayName</key>
+  <string>MultiDisplay</string>
+  <key>CFBundleExecutable</key>
+  <string>$(EXECUTABLE_NAME)</string>
+  <key>CFBundleIdentifier</key>
+  <string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+  <key>CFBundleInfoDictionaryVersion</key>
+  <string>6.0</string>
+  <key>CFBundleName</key>
+  <string>$(PRODUCT_NAME)</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>CFBundleShortVersionString</key>
+  <string>${PROJECT_VERSION}</string>
+  <key>CFBundleVersion</key>
+  <string>${PROJECT_VERSION}</string>
+  <key>LSRequiresIPhoneOS</key>
+  <true/>
+  <key>UIRequiredDeviceCapabilities</key>
+  <array>
+    <string>arm64</string>
+  </array>
+
+  <key>UIApplicationSceneManifest</key>
+  <dict>
+    <key>UIApplicationSupportsMultipleScenes</key>
+    <false/>
+  </dict>
+  <key>UILaunchScreen</key>
+  <dict>
+    <key>UIColorName</key>
+    <string>fundo</string>
+  </dict>
+  <key>UIAppFonts</key>
+  <array>
+    <string>montserrat_bold.otf</string>
+  </array>
+  <key>UIApplicationSupportsIndirectInputEvents</key>
+  <true/>
+  <!-- Sem ela, o iPhone limita a 60 vezes por segundo mesmo as telas mais rápidas. -->
+  <key>CADisableMinimumFrameDurationOnPhone</key>
+  <true/>
+  <key>UISupportedInterfaceOrientations</key>
+  <array>
+    <string>UIInterfaceOrientationPortrait</string>
+    <string>UIInterfaceOrientationLandscapeLeft</string>
+    <string>UIInterfaceOrientationLandscapeRight</string>
+  </array>
+  <key>UISupportedInterfaceOrientations~ipad</key>
+  <array>
+    <string>UIInterfaceOrientationPortrait</string>
+    <string>UIInterfaceOrientationPortraitUpsideDown</string>
+    <string>UIInterfaceOrientationLandscapeLeft</string>
+    <string>UIInterfaceOrientationLandscapeRight</string>
+  </array>
+
+  <key>NSBonjourServices</key>
+  <array>
+    <string>_multidisplay._tcp</string>
+  </array>
+  <key>NSLocalNetworkUsageDescription</key>
+  <string>O MultiDisplay procura o seu computador na rede local e se conecta a ele. Nada sai para a internet.</string>
+  <key>NSCameraUsageDescription</key>
+  <string>A câmera lê o código do computador e, se você ligar a função Câmera, vira a webcam dele.</string>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Com a função Microfone ligada, o computador usa o microfone deste aparelho.</string>
+</dict>
+</plist>

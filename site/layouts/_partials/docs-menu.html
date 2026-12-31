@@ -1,0 +1,12 @@
+{{- $here := .RelPermalink -}}
+<nav class="docs-menu" aria-label="Documentação">
+  {{- range site.Params.docs }}
+  <h2>{{ .title }}</h2>
+  <ul>
+    {{- range .pages }}
+    {{- $page := site.GetPage (printf "docs/%s" .) }}
+    <li><a href="{{ $page.RelPermalink }}"{{ if eq $here $page.RelPermalink }} aria-current="page"{{ else if hasPrefix $here $page.RelPermalink }} aria-current="true"{{ end }}>{{ partial "title.html" $page }}</a></li>
+    {{- end }}
+  </ul>
+  {{- end }}
+</nav>

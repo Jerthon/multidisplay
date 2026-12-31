@@ -1,0 +1,30 @@
+# Agente do MultiDisplay na sessão da pessoa. Opcional: sem esta unidade, a interface inicia o agente
+# quando é aberta. Para iniciar com a sessão: systemctl --user enable --now multidisplay-agent
+[Unit]
+Description=MultiDisplay Host
+PartOf=graphical-session.target
+After=graphical-session.target pipewire.service xdg-desktop-portal.service
+
+[Service]
+# Sem caminho, o systemd procura nas pastas do sistema: serve para o pacote e para /usr/local.
+ExecStart=multidisplay-agent
+Restart=on-failure
+RestartSec=2
+# O agente desiste sozinho antes disso; vale para quem para o serviço enquanto o cofre espera a senha.
+TimeoutStopSec=12
+LimitCORE=0
+
+# O agente trata dados vindos da rede e do cabo: fica só com o que usa.
+NoNewPrivileges=yes
+LockPersonality=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+RestrictAddressFamilies=AF_UNIX AF_INET AF_NETLINK
+UMask=0077
+
+[Install]
+WantedBy=graphical-session.target

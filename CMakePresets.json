@@ -1,0 +1,136 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER_LAUNCHER": "ccache",
+        "CMAKE_C_COMPILER_LAUNCHER": "ccache"
+      }
+    },
+    {
+      "name": "dev",
+      "displayName": "Desenvolvimento, com AddressSanitizer, UBSan e as redes de ensaio liberadas",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "MD_SANITIZE": "address,undefined",
+        "MD_TEST_HOOKS": "ON"
+      }
+    },
+    {
+      "name": "tsan",
+      "displayName": "Detecção de corridas entre threads",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "MD_SANITIZE": "thread",
+        "MD_BUILD_UI": "OFF"
+      }
+    },
+    {
+      "name": "release",
+      "displayName": "Distribuição, otimizada e com proteções de binário",
+      "inherits": "base",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo" }
+    },
+    {
+      "name": "ensaio",
+      "displayName": "Ensaios de ponta a ponta: otimizada, com as redes de ensaio liberadas",
+      "inherits": "base",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo", "MD_TEST_HOOKS": "ON" }
+    },
+    {
+      "name": "windows",
+      "displayName": "Windows, compilado e conferido no Linux",
+      "inherits": "release",
+      "toolchainFile": "${sourceDir}/cmake/windows-mingw.cmake"
+    },
+    {
+      "name": "macos",
+      "displayName": "macOS, para os dois processadores, com o compilador do Xcode que houver",
+      "inherits": "release",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Darwin" },
+      "cacheVariables": {
+        "MD_WARNINGS_AS_ERRORS": "OFF",
+        "CMAKE_OSX_ARCHITECTURES": "arm64;x86_64",
+        "CMAKE_OSX_DEPLOYMENT_TARGET": "13.3"
+      }
+    },
+    {
+      "name": "coverage",
+      "displayName": "Cobertura de testes",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_CXX_FLAGS": "--coverage",
+        "MD_BUILD_UI": "OFF"
+      }
+    },
+    {
+      "name": "fuzz",
+      "displayName": "Entrada hostil com libFuzzer",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_CXX_COMPILER": "clang++",
+        "MD_SANITIZE": "address,undefined",
+        "MD_BUILD_FUZZERS": "ON",
+        "MD_BUILD_UI": "OFF"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "dev", "configurePreset": "dev" },
+    { "name": "tsan", "configurePreset": "tsan" },
+    { "name": "release", "configurePreset": "release" },
+    { "name": "ensaio", "configurePreset": "ensaio" },
+    { "name": "windows", "configurePreset": "windows" },
+    { "name": "macos", "configurePreset": "macos" },
+    { "name": "coverage", "configurePreset": "coverage" },
+    { "name": "fuzz", "configurePreset": "fuzz" }
+  ],
+  "testPresets": [
+    {
+      "name": "dev",
+      "configurePreset": "dev",
+      "output": { "outputOnFailure": true },
+      "execution": { "jobs": 8, "timeout": 60 }
+    },
+    {
+      "name": "tsan",
+      "configurePreset": "tsan",
+      "output": { "outputOnFailure": true },
+      "execution": { "jobs": 4, "timeout": 120 }
+    },
+    {
+      "name": "release",
+      "configurePreset": "release",
+      "output": { "outputOnFailure": true },
+      "execution": { "jobs": 8, "timeout": 60 }
+    },
+    {
+      "name": "windows",
+      "configurePreset": "windows",
+      "output": { "outputOnFailure": true },
+      "execution": { "jobs": 4, "timeout": 120 }
+    },
+    {
+      "name": "macos",
+      "configurePreset": "macos",
+      "output": { "outputOnFailure": true },
+      "execution": { "jobs": 3, "timeout": 120 }
+    },
+    {
+      "name": "coverage",
+      "configurePreset": "coverage",
+      "output": { "outputOnFailure": true },
+      "execution": { "jobs": 8, "timeout": 60 }
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+# Monta a página do projeto, com os documentos de docs/, e a publica no GitHub Pages.
+name: Página
+
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', 'docs/**', 'assets/**', 'tools/site.sh', '.github/workflows/pagina.yml']
+  # Pelo botão do GitHub e ao fim de versao.yml, para a página oferecer os arquivos novos.
+  workflow_dispatch:
+
+permissions: {}
+
+# Uma publicação já começada termina; das que esperam, só a última interessa.
+concurrency:
+  group: pagina
+  cancel-in-progress: false
+
+jobs:
+  montar:
+    name: Monta
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: read # descobre o endereço da página
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - name: Busca os arquivos da última versão
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          dados=site/data/release.json
+          mkdir -p site/data
+          gh api "repos/$GITHUB_REPOSITORY/releases" \
+              --jq 'map(select(.draft or .prerelease | not)) | first // empty' >"$dados"
+          # Antes da primeira versão, os botões levam à lista de arquivos do GitHub.
+          [ -s "$dados" ] || rm "$dados"
+      - name: Monta a página
+        env:
+          MD_SITE_URL: ${{ steps.pages.outputs.base_url }}/
+        run: tools/site.sh
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: build/site
+
+  publicar:
+    name: Publica
+    needs: montar
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write # prova ao GitHub Pages de onde veio o pedido
+    environment:
+      name: github-pages
+      url: ${{ steps.publicacao.outputs.page_url }}
+    steps:
+      - id: publicacao
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

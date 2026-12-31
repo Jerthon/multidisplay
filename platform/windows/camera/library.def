@@ -1,0 +1,4 @@
+LIBRARY multidisplay-camera
+EXPORTS
+  DllCanUnloadNow PRIVATE
+  DllGetClassObject PRIVATE

@@ -1,0 +1,232 @@
+# Compila e testa cada mudança com os mesmos comandos de docs/compilacao.md. Os ensaios que precisam de
+# uma área de trabalho do Linux ou de um Android virtual rodam no computador de quem desenvolve.
+# Os instaladores do Windows, do macOS e do iPhone saem daqui, inclusive os de uma versão: por isso são
+# compilados do zero, sem cache. Os que vão para as pessoas têm "pacote-" no nome.
+name: Testes
+
+on:
+  push:
+    branches: [main, 'ensaio/**']
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  MD_CPUS: 4
+  MD_JOBS: 4
+
+jobs:
+  computador:
+    name: ${{ matrix.sistema }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - sistema: Fedora 44
+            area: kde
+          - sistema: Ubuntu 26.04
+            area: ubuntu
+    env:
+      MD_DESKTOP: ${{ matrix.area }}
+      # Só o que uma compilação completa usa. Sem este teto, o cache cresceria a cada mudança.
+      MD_PODMAN_ARGS: -e CCACHE_MAXSIZE=400M
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/multidisplay-dev/ccache
+          key: ccache-${{ matrix.area }}-${{ github.sha }}
+          restore-keys: ccache-${{ matrix.area }}-
+      - name: Monta o ambiente
+        run: tools/dev.sh true
+      - name: Confere o estilo
+        if: matrix.area == 'kde'
+        run: tools/format.sh --conferir
+      - name: Prepara
+        run: tools/dev.sh cmake --preset dev
+      - name: Compila
+        run: tools/dev.sh cmake --build build/dev
+      - name: Testa
+        run: tools/dev.sh ctest --preset dev -j 4
+
+  android:
+    name: Android ${{ matrix.aparelhos }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - aparelhos: 11 ou mais novo
+            antigo: false
+          - aparelhos: 5.1 a 10
+            antigo: true
+    env:
+      ANTIGO: ${{ matrix.antigo }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/multidisplay-dev/gradle/caches/modules-2
+            ~/.cache/multidisplay-dev/gradle/wrapper
+            apps/android/third_party
+          key: android-${{ matrix.antigo }}-${{ hashFiles('apps/android/**/*.kts', 'apps/android/gradle/**', 'tools/build-openssl.sh', 'cmake/Versions.cmake') }}
+      - name: Instala o NDK do projeto
+        run: |
+          ndk=$(sed -nE 's/.*ndkVersion = "(.*)"/\1/p' apps/android/app/build.gradle.kts)
+          echo y | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$ndk" >/dev/null
+      - name: Monta o ambiente
+        run: tools/dev.sh true
+      - name: Compila, testa e analisa
+        run: >-
+          tools/android.sh "-Pmultidisplay.antigo=$ANTIGO" "-Pmultidisplay.jobs=$MD_JOBS"
+          :app:testDebugUnitTest :app:lintRelease :app:assembleRelease
+
+  windows:
+    name: Windows
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    env:
+      MD_DESKTOP: windows
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Prepara
+        run: tools/dev.sh cmake --preset windows
+      - name: Compila
+        run: tools/dev.sh cmake --build build/windows
+      - name: Testa em um Windows simulado
+        run: tools/dev.sh tests/windows/wine.sh ctest --preset windows
+      - name: Gera o instalador e o confere
+        run: tools/package-test.sh
+      - name: Reúne os ensaios para um Windows de verdade
+        run: >-
+          tools/dev.sh cmake --install build/windows --component ensaio --strip
+          --prefix /src/build/pacotes/exe/ensaio
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pacote-exe
+          path: build/pacotes/exe/atual/*.exe
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ensaio-windows
+          path: |
+            build/pacotes/exe/atual/*.exe
+            build/pacotes/exe/seguinte/*.exe
+            build/pacotes/exe/ensaio
+          if-no-files-found: error
+          retention-days: 1
+
+  # O driver da tela, o toque, o som e a câmera só existem em um Windows de verdade.
+  windows-real:
+    name: ${{ matrix.sistema }}
+    needs: windows
+    runs-on: ${{ matrix.sistema }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        sistema: [windows-2022, windows-2025]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ensaio-windows
+          path: pacotes
+      # Estas máquinas não têm som. A ação instala o VB-CABLE, que é o microfone virtual que o guia indica.
+      - uses: LABSN/sound-ci-helpers@55846af113d30a2e6aa99be178b41a59ea92c759 # 2026-12-29
+      - name: Instala, usa, atualiza e remove
+        shell: pwsh
+        run: tests/packaging/lifecycle.ps1 -Pacotes pacotes
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: fotos-${{ matrix.sistema }}
+          path: pacotes/fotos
+          if-no-files-found: ignore
+          retention-days: 7
+
+  macos:
+    name: macOS
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        with:
+          version: 6.11.3
+      - name: Instala o que falta
+        run: |
+          brew install ccache
+          brew install --cask blackhole-2ch
+          sudo launchctl kickstart -kp system/com.apple.audio.coreaudiod
+      - name: Compila, testa e empacota
+        run: tools/macos.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pacote-dmg
+          path: build/macos/MultiDisplay-*-macos.dmg
+          if-no-files-found: error
+          retention-days: 7
+
+  ios:
+    name: iPhone e iPad
+    runs-on: macos-26
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # A busca do Mac leria cada arquivo que a compilação e o simulador criam, com só três núcleos para tudo.
+      - name: Para a busca do Mac
+        run: sudo mdutil -a -i off
+      - name: Monta o pacote e testa no simulador
+        run: tools/ios.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pacote-ipa
+          path: build/ios/MultiDisplay-*-ios.ipa
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: fotos-ios
+          path: |
+            build/ios/fotos
+            build/ios/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  pagina:
+    name: Página e scripts
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Analisa os scripts
+        run: git ls-files -z '*.sh' | xargs -0 shellcheck --severity=warning
+      - name: Monta a página
+        run: tools/site.sh

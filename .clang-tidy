@@ -1,0 +1,38 @@
+# Análise estática focada em defeitos reais: uso após liberação, conversões perigosas e desempenho.
+# Regras apenas estéticas ficam de fora. Também ficam de fora quatro que só erraram aqui:
+# - unchecked-optional-access não enxerga o que um método garante ao outro. As verificações da
+#   biblioteca padrão, ligadas também na distribuição, interrompem um acesso a um opcional vazio;
+# - mt-unsafe condena getenv e strerror. Nada aqui altera o ambiente, e o strerror da glibc e do
+#   Android guarda o texto por thread. Disputas de verdade são com o ThreadSanitizer;
+# - EnumCastOutOfRange não aceita a soma de opções das bibliotecas em C;
+# - Padding desfaria a separação proposital em linhas de cache do SpscRing.
+Checks: >
+  -*,
+  bugprone-*,
+  cert-err34-c,
+  cert-msc50-cpp,
+  clang-analyzer-*,
+  cppcoreguidelines-init-variables,
+  cppcoreguidelines-pro-type-member-init,
+  cppcoreguidelines-slicing,
+  cppcoreguidelines-virtual-class-destructor,
+  misc-unused-parameters,
+  misc-redundant-expression,
+  modernize-use-nullptr,
+  modernize-use-override,
+  performance-*,
+  readability-container-size-empty,
+  readability-redundant-smartptr-get,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-exception-escape,
+  -bugprone-unchecked-optional-access,
+  -clang-analyzer-optin.core.EnumCastOutOfRange,
+  -clang-analyzer-optin.performance.Padding,
+  -performance-enum-size,
+  -performance-avoid-endl
+WarningsAsErrors: '*'
+CheckOptions:
+  # Declarar os tipos do GStreamer evita incluir os cabeçalhos dele nos nossos.
+  bugprone-reserved-identifier.AllowedIdentifiers: '_Gst.*'
+HeaderFilterRegex: '(core|media|transport|device|host|platform)/.*\.hpp$'
+FormatStyle: file

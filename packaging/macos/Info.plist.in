@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>pt-BR</string>
+    <key>CFBundleDisplayName</key>
+    <string>MultiDisplay</string>
+    <key>CFBundleExecutable</key>
+    <string>multidisplay</string>
+    <key>CFBundleIconFile</key>
+    <string>MultiDisplay</string>
+    <key>CFBundleIdentifier</key>
+    <string>br.multidisplay.Host</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleName</key>
+    <string>MultiDisplay</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>@PROJECT_VERSION@</string>
+    <key>CFBundleVersion</key>
+    <string>@PROJECT_VERSION@</string>
+    <key>LSApplicationCategoryType</key>
+    <string>public.app-category.utilities</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>@CMAKE_OSX_DEPLOYMENT_TARGET@</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>NSPrincipalClass</key>
+    <string>NSApplication</string>
+    <!-- Sem isto, a janela acordaria a placa de vídeo dedicada dos Macs que têm duas. -->
+    <key>NSSupportsAutomaticGraphicsSwitching</key>
+    <true/>
+    <key>NSBonjourServices</key>
+    <array>
+        <string>_multidisplay._tcp</string>
+    </array>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>Para o seu celular ou tablet encontrar este computador e se conectar a ele.</string>
+    <!-- O MultiDisplay só escreve no cabo de áudio virtual, mas o macOS também o conta como microfone. -->
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Para levar a voz do seu aparelho ao microfone virtual deste computador.</string>
+</dict>
+</plist>
