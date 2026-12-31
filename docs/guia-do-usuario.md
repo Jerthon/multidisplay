@@ -191,13 +191,21 @@ Enquanto você arrasta, a tela corre encostada nas outras e se prende sozinha à
 
 No Mac, o texto tem dois tamanhos: o normal e o dobro. O GNOME só aceita alguns tamanhos de texto para cada resolução. O MultiDisplay aplica o mais próximo do que você escolheu. Nele também, uma janela que ocupa a tela inteira pode voltar para a principal quando você gira o aparelho ou muda a tela de lugar. Leve-a de volta com **Super + Shift + seta**.
 
+### Duplicar a tela, no Windows
+
+O aparelho começa como uma tela a mais. Para ele repetir a do computador, aperte **Windows + P** e escolha **Duplicar**. Para voltar, escolha **Estender** no mesmo lugar. O MultiDisplay acompanha a troca na hora e lembra a escolha de cada aparelho.
+
+Duplicada, a imagem tem as proporções da tela do computador, e o que sobrar no aparelho fica preto. O toque controla a própria tela do computador, e as margens não respondem.
+
+### Outros ambientes
+
 Se aparecer **Posicionar nos ajustes do sistema**, o seu ambiente não permite mudar a posição por aqui. Use os ajustes de tela dele.
 
 No aparelho, o botão na borda abre o painel com todas as funções. Tocar fora do painel só o fecha.
 
 ## Toque
 
-Ligue **Toque** no computador. Se ligar pelo aparelho, o computador pergunta na primeira vez. A área da imagem passa a controlar a segunda tela, e só ela.
+Ligue **Toque** no computador. Se ligar pelo aparelho, o computador pergunta na primeira vez. A área da imagem passa a controlar a segunda tela, e só ela. Se o Windows estiver [duplicando as telas](#duplicar-a-tela-no-windows), controla a do computador.
 
 No Mac, o toque faz o que faria o mouse: um dedo clica e arrasta, e dois rolam a página. O ponteiro vai para onde você tocou.
 
@@ -315,6 +323,7 @@ Comece por **Ajustes → Verificar computador**. Ele aponta o que falta e como r
 | --- | --- |
 | Nada acontece ao ligar o cabo | Troque o cabo: muitos só carregam. Tente outra porta e desbloqueie o aparelho |
 | "O sistema negou o acesso ao cabo" | Instale pelo pacote do sistema e reconecte o cabo |
+| No Windows, a tela pisca e aparece **Algo falhou** | O Windows não estendeu as telas. Aperte **Windows + P**, escolha **Estender** e ligue **Tela** de novo |
 | No Windows, a segunda tela não abre | O driver dela pode ter ficado de fora. Rode o instalador de novo e escolha **Instalar** quando o Windows perguntar |
 | No Mac, a segunda tela ou o toque diz que está sem permissão | Ligue o MultiDisplay em [Privacidade e Segurança](#instalar-no-mac), encerre-o e abra de novo |
 | No Mac, o aparelho não encontra o computador | Ligue o MultiDisplay em **Privacidade e Segurança → Rede Local** |

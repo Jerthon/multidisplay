@@ -37,6 +37,10 @@ class Viewport {
 // A região pode ter origem negativa quando a tela fica à esquerda ou acima da principal.
 [[nodiscard]] std::optional<PointF> toOutput(PointF normalized, const RectF& region);
 
+// A região que o painel inteiro cobriria se a imagem de `screen`, mostrada nele com margens, continuasse
+// além das bordas dela.
+[[nodiscard]] RectF regionAround(const RectF& screen, Size panel);
+
 // Escolhe o tamanho da saída virtual para um painel: preserva a proporção, respeita os tetos do
 // codec e usa dimensões pares, exigidas pelo H.264 com cor subamostrada.
 [[nodiscard]] Size chooseDisplaySize(Size panel, Size maxDecoder, std::int32_t maxShortSide);

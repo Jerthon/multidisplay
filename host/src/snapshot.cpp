@@ -55,6 +55,7 @@ Json describe(const SessionSnapshot& s) {
             {"screen", sizeOf(s.screen.display)},
             {"screenOutput", s.screenOutput},
             {"misplaced", s.misplaced},
+            {"mirrored", s.mirrored},
             {"quality",
              {{"level", s.quality.level},
               {"video", sizeOf(s.quality.video)},

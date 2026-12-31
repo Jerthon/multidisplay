@@ -298,6 +298,8 @@ Os dois ambientes diferem em poucos pontos, todos marcados com `runningOn()` (`d
 | Anúncio na rede | DNS-SD do próprio Windows | `src/network.cpp` |
 | Cabo | a rede que o aparelho cria ao dividir a internet; não há modo acessório | `src/network.cpp` |
 
+Sem uma disposição guardada, o Windows duplica a tela nova em notebooks e a estende em computadores de mesa. O MultiDisplay a estende, salvo se a pessoa já a tinha duplicado com **Windows + P**. Sem essa escolha, a tela dela nunca vai ao aparelho: se o Windows não estender, a função falha. Uma troca durante o uso só conta como escolha se os monitores ligados são os mesmos de antes, inclusive a tela virtual. Duas telas no mesmo lugar são uma repetindo a outra (`findTwins`): a do aparelho sai da `Desk`, a captura aceita o tamanho que ela tiver, e a imagem e o toque ganham margens. Uma troca durante o uso encerra a captura com `Replaced`, e ela recomeça onde a tela estiver.
+
 Só o serviço tem privilégios. Ele não vê imagem, som nem rede, começa quando o agente pede uma tela e termina quando a última se fecha. Cada conexão do agente vale uma tela: se o agente cair, a tela some com ela.
 
 A câmera é uma biblioteca dentro de um processo do Windows, que não alcança o agente por memória. Os dois se falam por um pipe com nome, só de leitura para ela, com imagens inteiras.

@@ -133,6 +133,7 @@ json session(int number, const std::string& key, const std::string& name, const 
             {"screen", screen},
             {"screenOutput", output},
             {"misplaced", false},
+            {"mirrored", false},
             {"quality",
              {{"level", 0},
               {"video", screen},
@@ -927,6 +928,23 @@ class UiTest final : public QObject {
         shot("07-recusada");
         click("ajustes-do-sistema");
         QVERIFY(!last("open_display_settings").is_null());
+    }
+
+    void telaDuplicadaDizComoEstender() {
+        connectAt({3440, 0, 1536, 960});
+        json state = connectedState();
+        state["sessions"][0]["mirrored"] = true;
+        state["sessions"][0]["screenOutput"] = "";
+        show(state);
+        QTRY_VERIFY(noticed().contains(QStringLiteral("Windows + P")));
+        shot("07-duplicada");
+        // Sem lugar próprio, não há para onde arrastá-la.
+        const std::ptrdiff_t before = count("arrange");
+        drag({-1500, 300}, [] {});
+        QCOMPARE(count("arrange"), before);
+        state["sessions"][0]["mirrored"] = false;
+        show(state);
+        QTRY_VERIFY(!noticed().contains(QStringLiteral("Windows + P")));
     }
 
     // Mudar a escala mexe nas janelas abertas e espera a confirmação. A posição continua a mesma.

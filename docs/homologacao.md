@@ -77,6 +77,8 @@ O motor, o protocolo, a segurança e a janela são os mesmos em todos, com os me
 | Som e microfone | `session_probe`, com o VB-CABLE | `MacosSession`: só o som | `ScreensTests`: só o som |
 | Câmera | `session_probe`, só no Windows de 2025, que é da geração do 11 | não é oferecida | falta: o simulador não tem câmera |
 
+Em 31 de dezembro de 2026, a 1.0.0 foi usada pela primeira vez em um notebook com Windows, com placas Intel e NVIDIA. A câmera, o som e o microfone passaram, e a tela não: o Windows a duplicou, e o MultiDisplay só aceitava a estendida. Estendida à mão, a imagem chegou. A esteira não mostrou isso porque o Windows trata os servidores dela como computadores de mesa, em que ele estende. A 1.0.1 aceita os dois modos, e funcionou no mesmo notebook. O `session_probe` passou a trocar de um para o outro durante o uso, se o Windows da esteira permitir.
+
 O Windows Server serve de prova porque tem o mesmo núcleo do Windows comum. Não é a mesma coisa que um computador de casa: sem placa de vídeo, sem painel e sem o Controle Inteligente de Aplicativos.
 
 ## 4. Casos de teste do PRD

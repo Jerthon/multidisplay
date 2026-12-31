@@ -155,36 +155,58 @@ std::vector<DISPLAYCONFIG_PATH_INFO> activePaths() {
     return result;
 }
 
+// O lugar e o tamanho segundo a configuração de vídeo, para quando o GDI não os diz.
+const DISPLAYCONFIG_SOURCE_MODE* sourceModeOf(const DISPLAYCONFIG_PATH_INFO& path,
+                                              const std::vector<DISPLAYCONFIG_MODE_INFO>& modes) {
+    const UINT32 at = path.sourceInfo.modeInfoIdx;
+    const bool known =
+        at < modes.size() && modes[at].infoType == DISPLAYCONFIG_MODE_INFO_TYPE_SOURCE;
+    return known ? &modes[at].sourceMode : nullptr;
+}
+
 DEVMODEW emptyMode() {
     DEVMODEW mode{};
     mode.dmSize = sizeof mode;
     return mode;
 }
 
-std::optional<Display> describe(const DISPLAYCONFIG_PATH_INFO& path) {
+std::optional<Display> describe(const DISPLAYCONFIG_PATH_INFO& path,
+                                const std::vector<DISPLAYCONFIG_MODE_INFO>& modes) {
     Display display;
     display.device = deviceOf(path);
+    if (display.device.empty()) return std::nullopt;
     DEVMODEW mode = emptyMode();
-    if (display.device.empty() ||
-        ::EnumDisplaySettingsExW(display.device.c_str(), ENUM_CURRENT_SETTINGS, &mode, 0) == 0) {
+    if (::EnumDisplaySettingsExW(display.device.c_str(), ENUM_CURRENT_SETTINGS, &mode, 0) != 0) {
+        display.corner = {mode.dmPosition.x, mode.dmPosition.y};
+        display.pixels = {static_cast<std::int32_t>(mode.dmPelsWidth),
+                          static_cast<std::int32_t>(mode.dmPelsHeight)};
+    } else if (const DISPLAYCONFIG_SOURCE_MODE* source = sourceModeOf(path, modes)) {
+        display.corner = {source->position.x, source->position.y};
+        display.pixels = {static_cast<std::int32_t>(source->width),
+                          static_cast<std::int32_t>(source->height)};
+    } else {
         return std::nullopt;
     }
     display.name = narrow(monitorName(display.device));
     display.owner = ownerOf(path);
-    display.corner = {mode.dmPosition.x, mode.dmPosition.y};
-    display.pixels = {static_cast<std::int32_t>(mode.dmPelsWidth),
-                      static_cast<std::int32_t>(mode.dmPelsHeight)};
     readScale(path, display);
     return display;
 }
 
 // ---- Mesa ----
 
+// As telas que têm lugar próprio: mover a que repete outra moveria também a outra.
+std::vector<Display> placedDisplays() {
+    std::vector<Display> found = displays();
+    std::erase_if(found, [](const Display& display) { return !display.twin.empty(); });
+    return found;
+}
+
 layout::Desktop readLayout() {
     layout::Desktop desktop;
     // As coordenadas do Windows já são em pixels, seja qual for a escala.
     desktop.extent = [](double pixels, double /*scale*/) { return pixels; };
-    const std::vector<Display> found = displays();
+    const std::vector<Display> found = placedDisplays();
     LONG left = 0;
     LONG top = 0;
     for (const Display& display : found) {
@@ -226,7 +248,7 @@ bool noteCorner(const Display& display, POINT corner) {
                                       nullptr) == DISP_CHANGE_SUCCESSFUL;
 }
 bool applyLayout(const layout::Desktop& wanted) {
-    const std::vector<Display> now = displays();
+    const std::vector<Display> now = placedDisplays();
     const auto primary = std::ranges::find_if(now, atOrigin);
     const layout::Output* origin = primary == now.end() ? nullptr : outputOf(wanted, *primary);
     if (origin == nullptr) return false;
@@ -258,10 +280,35 @@ bool applyLayout(const layout::Desktop& wanted) {
 
 std::vector<Display> displays() {
     std::vector<Display> result;
-    for (const DISPLAYCONFIG_PATH_INFO& path : activePaths()) {
-        if (auto display = describe(path)) result.push_back(std::move(*display));
+    const Topology now = query(QDC_ONLY_ACTIVE_PATHS);
+    for (const DISPLAYCONFIG_PATH_INFO& path : now.paths) {
+        auto display = describe(path, now.modes);
+        if (!display) continue;
+        // Dois monitores da pessoa que repetem a mesma imagem contam como um.
+        const bool repeated =
+            display->owner == 0 && std::ranges::any_of(result, [&](const Display& known) {
+                return known.owner == 0 && known.device == display->device;
+            });
+        if (!repeated) result.push_back(std::move(*display));
     }
+    findTwins(result);
     return result;
+}
+
+void findTwins(std::vector<Display>& found) {
+    for (Display& ours : found) {
+        ours.twin.clear();
+        if (ours.owner == 0) continue;
+        const Display* twin = nullptr;
+        for (const Display& other : found) {
+            const bool together =
+                other.corner.x == ours.corner.x && other.corner.y == ours.corner.y;
+            if (&other == &ours || !together) continue;
+            // Entre vários, o da pessoa, que é o que os programas conhecem.
+            if (twin == nullptr || other.owner == 0) twin = &other;
+        }
+        if (twin != nullptr) ours.twin = twin->device;
+    }
 }
 
 std::optional<Display> displayOf(std::int32_t owner) {
@@ -269,6 +316,16 @@ std::optional<Display> displayOf(std::int32_t owner) {
         if (display.owner == owner) return std::move(display);
     }
     return std::nullopt;
+}
+
+MonitorSet connectedMonitors() {
+    MonitorSet found; // o mesmo monitor aparece uma vez para cada imagem que poderia mostrar
+    for (const DISPLAYCONFIG_PATH_INFO& path : query(QDC_ALL_PATHS).paths) {
+        const auto& target = path.targetInfo;
+        if (target.targetAvailable == 0) continue;
+        found.emplace(target.adapterId.HighPart, target.adapterId.LowPart, target.id);
+    }
+    return found;
 }
 
 std::optional<Display> mainMonitor() {
@@ -333,7 +390,12 @@ void extendTo(std::int32_t owner) {
                                                SDC_ALLOW_CHANGES | SDC_SAVE_TO_DATABASE);
     if (result == ERROR_SUCCESS) return;
     log::warn("tela", "o Windows recusou a tela nova ({}) e vai estender todas", result);
-    ::SetDisplayConfig(0, nullptr, 0, nullptr, SDC_APPLY | SDC_TOPOLOGY_EXTEND);
+    extendAll();
+}
+
+void extendAll() {
+    const LONG result = ::SetDisplayConfig(0, nullptr, 0, nullptr, SDC_APPLY | SDC_TOPOLOGY_EXTEND);
+    if (result != ERROR_SUCCESS) log::warn("tela", "o Windows não estendeu as telas ({})", result);
 }
 
 bool resize(const Display& display, Size pixels) {

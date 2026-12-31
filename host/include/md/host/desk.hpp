@@ -35,7 +35,8 @@ class Desk {
 
     // O portal concedeu a saída do aparelho deste número.
     void join(std::int32_t number, Screen screen);
-    // Começa a captura, que é quando a saída assume o tamanho pedido, e arruma a mesa.
+    // Começa a captura, que é quando a saída assume o tamanho pedido, e arruma a mesa. `capture` diz se a
+    // tela tem lugar nela: repetindo outra, ou sem abrir, não tem.
     void open(std::int32_t number, Size pixels, const std::function<bool()>& capture);
     // Leva a tela a um lugar e avisa por `arranged`. Antes da primeira captura, só anota o pedido.
     void arrange(std::int32_t number, const Placement& placement);

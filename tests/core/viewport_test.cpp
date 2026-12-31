@@ -55,6 +55,22 @@ TEST(Viewport, RejeitaCoordenadasInvalidas) {
     EXPECT_FALSE(toOutput({0.5, 0.5}, RectF{}));
 }
 
+TEST(Viewport, ToqueNaTelaRepetidaDescontaAsMargens) {
+    const RectF notebook{0, 0, 1920, 1080};
+    // O aparelho é mais largo: sobram 240 pontos de cada lado.
+    const RectF wide = regionAround(notebook, {2400, 1080});
+    EXPECT_EQ(wide, (RectF{-240, 0, 2400, 1080}));
+    EXPECT_EQ(toOutput({0.5, 0.5}, wide), (PointF{960, 540}));
+    EXPECT_FALSE(notebook.contains(*toOutput({0.05, 0.5}, wide))) << "na margem";
+    EXPECT_TRUE(notebook.contains(*toOutput({0.11, 0.5}, wide)));
+    // Em pé e com outra escala, em uma tela à esquerda da principal.
+    const RectF left{-1920, 100, 1920, 1080};
+    const RectF tall = regionAround(left, {960, 2000});
+    EXPECT_EQ(tall, (RectF{-1920, 100 - 1460, 1920, 4000}));
+    // Com as mesmas proporções, nada muda.
+    EXPECT_EQ(regionAround(notebook, {1280, 720}), notebook);
+}
+
 TEST(Viewport, EscolheTamanhosDaTabelaDoPrd) {
     const Size codec{4096, 2304};
     EXPECT_EQ(chooseDisplaySize({2560, 1600}, codec, 1600), (Size{2560, 1600}));

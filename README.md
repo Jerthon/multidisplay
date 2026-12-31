@@ -11,12 +11,12 @@ Transforma um celular ou tablet no segundo monitor do computador, com toque, som
 
 ## Situação
 
-A 1.0.0 é a primeira versão pública. Aceita até quatro aparelhos ao mesmo tempo.
+A 1.0 é a primeira versão pública. Aceita até quatro aparelhos ao mesmo tempo.
 
 | Sistema | Situação |
 | --- | --- |
 | Fedora 44 (KDE Plasma 6 ou GNOME 50) e Ubuntu 26.04 LTS | todas as funções. Pelo cabo, usado com um tablet de verdade, com Android 5.1; faltam o microfone e um aparelho atual. Pelo Wi-Fi, só com Androids virtuais |
-| Windows 10 e 11 | tela, toque, som, microfone com um cabo de áudio virtual e, no 11, câmera. Só passou por testes automáticos |
+| Windows 10 e 11 | tela, toque, som, microfone com um cabo de áudio virtual e, no 11, câmera. Usado em um notebook de verdade, com a tela estendida e duplicada; o resto passou por testes automáticos |
 | macOS 13.3 ou mais novo | tela, toque como mouse, som e microfone com o BlackHole. Só passou por testes automáticos |
 | Android 5.1 ou mais novo | todas as funções, pelo cabo e pelo Wi-Fi |
 | iPhone e iPad com o sistema 16.4 ou mais novo | todas as funções, pelo Wi-Fi. Só passou por testes automáticos |

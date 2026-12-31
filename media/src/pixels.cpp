@@ -161,6 +161,18 @@ std::int32_t even(double value) {
     return static_cast<std::int32_t>(std::lround(value / 2.0)) * 2;
 }
 
+// A parte do destino que uma imagem ocupa inteira, no meio dele. O resto já sai pintado de preto.
+Nv12 inside(Size content, const Nv12& to) {
+    const RectF area = fitInside(content, to.size);
+    const Size size{std::max(even(area.width), 2), std::max(even(area.height), 2)};
+    if (size == to.size) return to;
+    paint(to, 16, kColorless, kColorless);
+    const std::size_t left = toSize(even((to.size.width - size.width) / 2.0 - 0.5));
+    const std::size_t top = toSize(even((to.size.height - size.height) / 2.0 - 0.5));
+    return {to.luma + top * to.stride + left, to.chroma + top / 2 * to.stride + left, to.stride,
+            size};
+}
+
 } // namespace
 
 Nv12 Nv12::over(std::span<std::uint8_t> block, Size size) {
@@ -213,13 +225,14 @@ void ScreenConverter::convert(const Bgra& from, const Nv12& to) {
     }
 }
 
+void ScreenConverter::convertInside(const Bgra& from, const Nv12& to) {
+    convert(from, inside(from.size, to));
+}
+
 void fit(const Nv12& from, Rotation rotation, const Nv12& to) {
     const bool turned = rotation == Rotation::Quarter || rotation == Rotation::ThreeQuarters;
-    const RectF area = fitInside(turned ? from.size.transposed() : from.size, to.size);
-    const Size size{std::max(even(area.width), 2), std::max(even(area.height), 2)};
-    const Size margin{even((to.size.width - size.width) / 2.0 - 0.5),
-                      even((to.size.height - size.height) / 2.0 - 0.5)};
-    if (size != to.size) paint(to, 16, kColorless, kColorless);
+    const Nv12 target = inside(turned ? from.size.transposed() : from.size, to);
+    const Size size = target.size;
 
     // O destino é percorrido em ordem; o que muda com a rotação é o eixo da origem que cada um dos
     // dele acompanha, e em que sentido.
@@ -239,10 +252,10 @@ void fit(const Nv12& from, Rotation rotation, const Nv12& to) {
     };
     const auto luma = axes(1);
     fill<1>({from.luma, from.stride}, luma.first, luma.second, turned,
-            {to.luma + toSize(margin.height) * to.stride + toSize(margin.width), to.stride});
+            {target.luma, target.stride});
     const auto chroma = axes(2);
     fill<2>({from.chroma, from.stride}, chroma.first, chroma.second, turned,
-            {to.chroma + toSize(margin.height / 2) * to.stride + toSize(margin.width), to.stride});
+            {target.chroma, target.stride});
 }
 
 void blank(const Nv12& image) {

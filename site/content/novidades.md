@@ -1,5 +1,14 @@
 # Novidades
 
+## 1.0.1
+
+Corrige a segunda tela em notebooks com Windows.
+
+- **A imagem não chegava ao aparelho**: em um notebook, o Windows duplica uma tela nova em vez de estendê-la, e o MultiDisplay não esperava por isso. Agora ele a estende na primeira conexão.
+- **Duplicar também funciona**: escolha **Duplicar** em **Windows + P**, e o aparelho repete a tela do computador, com o toque. A troca vale durante o uso e é lembrada para cada aparelho.
+
+Só o programa do Windows mudou. Nos outros sistemas e nos aparelhos, a 1.0.0 continua servindo.
+
 ## 1.0.0
 
 A primeira versão pública do MultiDisplay.

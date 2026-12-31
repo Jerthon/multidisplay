@@ -221,8 +221,9 @@ ApplicationWindow {
                             // No Windows as telas são medidas em pixels, qualquer que seja a escala.
                             zoom: window.agent.system === "windows" ? 1 : each.preferences.scale || 1,
                             place: each.preferences,
-                            open: each.screenPhase === "open",
-                            movable: window.agent.placement && each.features.screen.state === "on",
+                            // Repetindo a do computador, ela não aparece no sistema como mais uma.
+                            open: each.screenPhase === "open" && !each.mirrored,
+                            movable: window.agent.placement && each.features.screen.state === "on" && !each.mirrored,
                             caption: Texts.size(each.screen)
                         }))
                         picked: window.picked
@@ -240,6 +241,7 @@ ApplicationWindow {
                         pending: window.pending
                         asking: window.session?.screenPhase === "asking"
                         misplaced: window.session?.misplaced ?? false
+                        mirrored: window.session?.mirrored ?? false
                         undoable: window.previous?.key === window.picked
                         onCanceled: window.forgetChanges()
                         onApplied: window.applyChanges(desk.spot)

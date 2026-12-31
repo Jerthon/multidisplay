@@ -24,6 +24,8 @@ struct DevicePreferences {
     Orientation orientation = Orientation::Automatic;
     // Vazio até a pessoa escolher ou ajustar a posição pelo sistema.
     std::optional<Placement> placement;
+    // A pessoa duplicou a tela deste aparelho pelo Windows. Sem isso, ela nasce estendida.
+    bool mirrored = false;
     // Distingue os dispositivos de cada aparelho nos programas, e por isso não muda. Zero: sem número.
     std::int32_t number = 0;
     // Marca que reconhece o aparelho no cabo antes de ele se apresentar. Vazia até a primeira vez.

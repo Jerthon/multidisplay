@@ -4,7 +4,7 @@ cmake_minimum_required(VERSION 3.25)
 
 # A versão dos aplicativos também sai daqui.
 project(MultiDisplay
-  VERSION 1.0.0
+  VERSION 1.0.1
   DESCRIPTION "Segundo monitor e periféricos por USB e Wi-Fi"
   HOMEPAGE_URL "https://jerthon.github.io/multidisplay/"
   LANGUAGES C CXX)

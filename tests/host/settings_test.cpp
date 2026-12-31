@@ -13,8 +13,11 @@ TEST(SettingsTest, IdaEVoltaPreservaTudo) {
     settings.rememberScreen = true;
     settings.maxShortSide = 1600;
     settings.networkInterface = "enp6s0";
-    settings.devices["ab"] = {QualityProfile::Reading, Orientation::Portrait,
-                              Placement{1.5, Spot{Side::Left, Align::End, -12.5, "DP-1"}}, 2,
+    settings.devices["ab"] = {QualityProfile::Reading,
+                              Orientation::Portrait,
+                              Placement{1.5, Spot{Side::Left, Align::End, -12.5, "DP-1"}},
+                              true,
+                              2,
                               "a1b2c3"};
     settings.devices["cd"] = {};
     EXPECT_EQ(settingsFromJson(toJson(settings)), settings);

@@ -359,6 +359,24 @@ TEST_P(DeskTest, SaindoTodasJuntasNenhumaEArrumadaPorNada) {
     EXPECT_FALSE(desk.placement(2));
 }
 
+// No Windows, a pessoa pode duplicar as telas: a do aparelho deixa de ter lugar e depois volta.
+TEST_P(DeskTest, RepetindoOutraElaSaiDaMesaEVoltaAoLugarPedido) {
+    connect(1, below());
+    const PointF home = place(1);
+    const std::size_t told = news[1].size();
+    desktop.remove(names[1]);
+    desk.open(1, kTablet, [] { return false; });
+    EXPECT_EQ(news[1].size(), told) << "não há posição a anunciar";
+    EXPECT_FALSE(desk.placement(1)) << "nem a guardar";
+    desk.arrange(1, {1.0, below()});
+    EXPECT_EQ(news[1].size(), told) << "o pedido espera a volta";
+    EXPECT_FALSE(held[1]);
+    start(1);
+    EXPECT_EQ(place(1), home);
+    ASSERT_GT(news[1].size(), told);
+    EXPECT_TRUE(last(1).settled);
+}
+
 TEST(Desk, OndeOAmbienteNaoDeixaNadaEPedido) {
     Desk desk{{}};
     bool opened = false;

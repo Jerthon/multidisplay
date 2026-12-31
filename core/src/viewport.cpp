@@ -64,6 +64,16 @@ std::optional<PointF> toOutput(PointF normalized, const RectF& region) {
                   region.y + std::min(normalized.y * region.height, region.height - kEdge)};
 }
 
+RectF regionAround(const RectF& screen, Size panel) {
+    const Size size{static_cast<std::int32_t>(std::lround(screen.width)),
+                    static_cast<std::int32_t>(std::lround(screen.height))};
+    const RectF image = fitInside(size, panel);
+    if (image.width <= 0 || image.height <= 0) return screen;
+    const double scale = screen.width / image.width;
+    return {screen.x - image.x * scale, screen.y - image.y * scale, panel.width * scale,
+            panel.height * scale};
+}
+
 Size chooseDisplaySize(Size panel, Size maxDecoder, std::int32_t maxShortSide) {
     if (!panel.valid()) return {1920, 1080};
     const Size decoder = maxDecoder.valid() ? maxDecoder : Size{1920, 1088};

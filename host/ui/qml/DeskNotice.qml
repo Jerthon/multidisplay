@@ -10,6 +10,7 @@ Rectangle {
     property bool pending: false   // escala ou orientação esperando a confirmação
     property bool asking: false    // o sistema espera a autorização da pessoa
     property bool misplaced: false // o sistema não deixou a tela no lugar pedido
+    property bool mirrored: false  // a tela repete a do computador e não tem lugar na mesa
     property bool undoable: false
     signal canceled()
     signal applied()
@@ -18,11 +19,11 @@ Rectangle {
     readonly property bool several: desk.tablets.length > 1
     readonly property bool idle: !desk.choosing && !desk.waiting && !pending
     readonly property bool refused: idle && misplaced
-    readonly property bool done: idle && !misplaced && undoable && desk.movable
+    readonly property bool done: idle && !misplaced && !mirrored && undoable && desk.movable
 
     implicitHeight: 56
     radius: 14
-    color: pending || refused || done ? Theme.surface : "transparent"
+    color: pending || refused || mirrored || done ? Theme.surface : "transparent"
 
     RowLayout {
         anchors { fill: parent; leftMargin: root.color.a > 0 ? 18 : 0; rightMargin: 10 }
@@ -39,6 +40,8 @@ Rectangle {
                         : qsTr("Autorize a tela do aparelho na janela do sistema.")
                 if (root.pending)
                     return qsTr("Falta aplicar. As janelas abertas podem mudar de tamanho.")
+                if (root.mirrored)
+                    return qsTr("O aparelho repete a tela do computador. Para usá-lo como segunda tela, aperte Windows + P e escolha Estender.")
                 if (root.refused)
                     return qsTr("O sistema não moveu a tela. Mude a posição nos ajustes de tela dele.")
                 if (root.desk.choosing)

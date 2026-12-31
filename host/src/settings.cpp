@@ -47,6 +47,7 @@ std::string toJson(const HostSettings& settings) {
         nlohmann::json entry{{"profile", toString(preferences.profile)},
                              {"orientation", toString(preferences.orientation)}};
         if (preferences.placement) put(entry, *preferences.placement);
+        if (preferences.mirrored) entry["mirrored"] = true;
         if (preferences.number != 0) entry["number"] = preferences.number;
         if (!preferences.cable.empty()) entry["cable"] = preferences.cable;
         devices[id] = std::move(entry);
@@ -101,6 +102,7 @@ HostSettings settingsFromJson(std::string_view json) {
             read(entry, "neighbor", placement.spot->neighbor);
             preferences.placement = std::move(placement);
         }
+        read(entry, "mirrored", preferences.mirrored);
         // Dois aparelhos com o mesmo número teriam dispositivos com o mesmo nome.
         std::int32_t number = 0;
         read(entry, "number", number);

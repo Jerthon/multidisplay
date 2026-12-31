@@ -522,6 +522,7 @@ void HostSession::openScreen() {
     events.arranged = [this, deliver](const VirtualScreen::Arrangement& result) {
         deliver([this, result] { screenArranged(result); });
     };
+    events.mirrored = [this, deliver](bool on) { deliver([this, on] { screenMirrored(on); }); };
     screen_ = platform_->openScreen(askedTouch_, std::move(events));
     if (!screen_) return screenClosed(Reason::Unsupported);
     publish();
@@ -547,6 +548,16 @@ void HostSession::screenArranged(const VirtualScreen::Arrangement& result) {
         if (result.settled) snapshot_.preferences.placement = result.settled;
         if (result.adjusted) savePreferences();
     }
+    publish();
+}
+
+void HostSession::screenMirrored(bool on) {
+    snapshot_.mirrored = on;
+    if (on) {
+        snapshot_.screenOutput.clear();
+        snapshot_.misplaced = false;
+    }
+    if (std::exchange(snapshot_.preferences.mirrored, on) != on) savePreferences();
     publish();
 }
 
@@ -589,6 +600,7 @@ void HostSession::closeScreen(Reason reason) {
     snapshot_.touchGranted = false;
     snapshot_.screenOutput.clear();
     snapshot_.misplaced = false;
+    snapshot_.mirrored = false;
     snapshot_.screen = {};
     snapshot_.quality = {};
 }
@@ -641,7 +653,8 @@ void HostSession::startStream() {
         snapshot_.preferences.placement = placementFor(snapshot_.screen.display);
         screen_->arrange(*snapshot_.preferences.placement);
     }
-    screen_->start({snapshot_.screen.display, target.video, target.fps, target.bitrate});
+    screen_->start({snapshot_.screen.display, target.video, target.fps, target.bitrate,
+                    snapshot_.preferences.mirrored});
     streaming_ = true;
     applyQuality();
 }
@@ -867,6 +880,7 @@ void HostSession::savePreferences() {
         saved.profile = snapshot_.preferences.profile;
         saved.orientation = snapshot_.preferences.orientation;
         saved.placement = snapshot_.preferences.placement;
+        saved.mirrored = snapshot_.preferences.mirrored;
     });
 }
 

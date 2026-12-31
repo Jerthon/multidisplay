@@ -2,6 +2,7 @@
 #include <chrono>
 #include <condition_variable>
 #include <functional>
+#include <limits>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -159,7 +160,8 @@ TEST_F(CameraSourceTest, EntregaAImagemMaisNovaATodoPedido) {
     EXPECT_EQ(width, 1280U);
     EXPECT_EQ(height, 720U);
 
-    LONGLONG previous = 0;
+    // O relógio do Wine fica negativo em um computador ligado há dias. O que importa é ele avançar.
+    LONGLONG previous = std::numeric_limits<LONGLONG>::min();
     const auto next = [&]() -> int {
         DWORD stream = 0;
         DWORD flags = 0;

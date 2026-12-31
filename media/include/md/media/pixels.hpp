@@ -44,6 +44,8 @@ struct Sample {
 class ScreenConverter {
   public:
     void convert(const Bgra& from, const Nv12& to);
+    // O mesmo sem deformar a imagem: o que sobrar do destino fica preto.
+    void convertInside(const Bgra& from, const Nv12& to);
 
   private:
     void prepare(Size from, Size to);

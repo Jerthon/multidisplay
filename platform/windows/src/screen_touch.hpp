@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <thread>
 
@@ -21,8 +22,9 @@ class ScreenTouch final : public TouchInjector {
     [[nodiscard]] static std::unique_ptr<ScreenTouch> open();
     ~ScreenTouch() override;
 
-    // A tela em que os dedos caem, pelo nome que o Windows lhe dá.
-    void follow(std::wstring device);
+    // A tela em que os dedos caem, pelo nome que o Windows lhe dá. Com `panel`, o aparelho a mostra com
+    // margens dentro desse tamanho, e um dedo que encoste nelas não conta.
+    void follow(std::wstring device, std::optional<Size> panel);
     // Os dedos saem, e os próximos esperam, enquanto durar qualquer uma: a imagem parada, que pode voltar
     // com outro tamanho, e as telas mudando de lugar.
     enum class Change : std::uint8_t { Picture, Placement };
@@ -42,7 +44,8 @@ class ScreenTouch final : public TouchInjector {
     };
 
     explicit ScreenTouch(HSYNTHETICPOINTERDEVICE device);
-    void place(Contact& contact, PointF position) const;
+    // Falso quando o ponto cai fora da tela, e o dedo fica onde estava.
+    bool place(Contact& contact, PointF position) const;
     void lift(std::uint8_t id, bool cancelled);
     [[nodiscard]] bool held() const { return picture_ || placement_; }
     [[nodiscard]] bool pressed() const;
@@ -54,7 +57,9 @@ class ScreenTouch final : public TouchInjector {
     mutable std::mutex mutex_;
     std::condition_variable changed_;
     std::wstring screen_;
-    RectF area_;
+    std::optional<Size> panel_;
+    RectF visible_; // a tela
+    RectF area_;    // o que o painel do aparelho cobre dela, com as margens
     std::array<Contact, kMaxContacts> contacts_{};
     bool picture_ = true; // até vir a primeira imagem
     bool placement_ = false;

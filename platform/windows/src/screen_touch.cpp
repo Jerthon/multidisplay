@@ -44,9 +44,10 @@ ScreenTouch::~ScreenTouch() {
     ::DestroySyntheticPointerDevice(device_);
 }
 
-void ScreenTouch::follow(std::wstring device) {
+void ScreenTouch::follow(std::wstring device, std::optional<Size> panel) {
     const std::lock_guard lock(mutex_);
     screen_ = std::move(device);
+    panel_ = panel;
 }
 
 void ScreenTouch::hold(Change change, bool ongoing) {
@@ -69,13 +70,13 @@ void ScreenTouch::down(std::uint8_t id, PointF position) {
         if (::EnumDisplaySettingsExW(screen_.c_str(), ENUM_CURRENT_SETTINGS, &mode, 0) == 0) return;
         // O toque virtual conta a partir do canto da área de trabalho, que fica em coordenadas
         // negativas quando há uma tela à esquerda do monitor principal ou acima dele.
-        area_ = {static_cast<double>(mode.dmPosition.x - ::GetSystemMetrics(SM_XVIRTUALSCREEN)),
-                 static_cast<double>(mode.dmPosition.y - ::GetSystemMetrics(SM_YVIRTUALSCREEN)),
-                 static_cast<double>(mode.dmPelsWidth), static_cast<double>(mode.dmPelsHeight)};
+        visible_ = {static_cast<double>(mode.dmPosition.x - ::GetSystemMetrics(SM_XVIRTUALSCREEN)),
+                    static_cast<double>(mode.dmPosition.y - ::GetSystemMetrics(SM_YVIRTUALSCREEN)),
+                    static_cast<double>(mode.dmPelsWidth), static_cast<double>(mode.dmPelsHeight)};
+        area_ = panel_ ? regionAround(visible_, *panel_) : visible_;
     }
     Contact& contact = contacts_[id];
-    contact.flags = POINTER_FLAG_DOWN | kPressed;
-    place(contact, position);
+    if (place(contact, position)) contact.flags = POINTER_FLAG_DOWN | kPressed;
 }
 
 void ScreenTouch::move(std::uint8_t id, PointF position) {
@@ -99,10 +100,11 @@ void ScreenTouch::frame() {
     changed_.notify_all();
 }
 
-void ScreenTouch::place(Contact& contact, PointF position) const {
+bool ScreenTouch::place(Contact& contact, PointF position) const {
     const auto point = toOutput(position, area_);
-    if (!point) return;
+    if (!point || !visible_.contains(*point)) return false;
     contact.at = {static_cast<LONG>(std::floor(point->x)), static_cast<LONG>(std::floor(point->y))};
+    return true;
 }
 
 bool ScreenTouch::pressed() const {

@@ -13,6 +13,7 @@
 #include <gtest/gtest.h>
 #include <wtsapi32.h>
 
+#include "displays.hpp"
 #include "md/system/network.hpp"
 #include "md/system/session_watch.hpp"
 #include "md/system/vault.hpp"
@@ -80,6 +81,40 @@ TEST(WindowsSession, ContaBloqueioTrocaDeContaESuspensao) {
     tell(WM_ENDSESSION, TRUE);
     EXPECT_EQ(seen, (std::vector{Presence::Locked, Presence::Away, Presence::Locked, Presence::Here,
                                  Presence::Away, Presence::Here, Presence::Away}));
+}
+
+// ---- Telas ----
+
+win::Display displayAt(const wchar_t* device, std::int32_t owner, POINT corner) {
+    win::Display display;
+    display.device = device;
+    display.owner = owner;
+    display.corner = corner;
+    display.pixels = {1920, 1080};
+    return display;
+}
+
+TEST(WindowsDisplays, DuplicadaEAQueEstaNoMesmoLugarDeOutra) {
+    std::vector found{displayAt(L"A", 0, {0, 0}), displayAt(L"B", 1, {0, 0}),
+                      displayAt(L"C", 2, {1920, 0}), displayAt(L"D", 0, {-1920, 0})};
+    win::findTwins(found);
+    EXPECT_EQ(found[0].twin, L"") << "o monitor da pessoa nunca é a cópia";
+    EXPECT_EQ(found[1].twin, L"A");
+    EXPECT_EQ(found[2].twin, L"");
+    EXPECT_EQ(found[3].twin, L"");
+    // Na mesma placa, o Windows dá o mesmo nome às duas.
+    found = {displayAt(L"A", 1, {0, 0}), displayAt(L"A", 0, {0, 0})};
+    win::findTwins(found);
+    EXPECT_EQ(found[0].twin, L"A");
+    // Só com aparelhos, cada um repete o outro; junto do monitor da pessoa, é ele que conta.
+    found = {displayAt(L"A", 1, {0, 0}), displayAt(L"B", 2, {0, 0})};
+    win::findTwins(found);
+    EXPECT_EQ(found[0].twin, L"B");
+    EXPECT_EQ(found[1].twin, L"A");
+    found.push_back(displayAt(L"C", 0, {0, 0}));
+    win::findTwins(found);
+    EXPECT_EQ(found[0].twin, L"C");
+    EXPECT_EQ(found[1].twin, L"C");
 }
 
 // ---- Threads ----

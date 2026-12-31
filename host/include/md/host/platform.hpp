@@ -39,6 +39,7 @@ struct ScreenStream {
     Size video;   // pixels codificados
     std::int32_t fps = 60;
     std::uint32_t bitrate = 0;
+    bool mirrored = false; // a pessoa aceita que a saída repita outra tela
 };
 
 // Saída virtual da área de trabalho. Os métodos rodam em uma única thread.
@@ -63,6 +64,9 @@ class VirtualScreen {
         // Consultado antes de codificar. Verdadeiro descarta a imagem que acabou de chegar.
         std::function<bool()> congested;
         std::function<void(const Arrangement&)> arranged;
+        // Se a saída repete outra tela em vez de estender a área de trabalho. Só no Windows, onde a
+        // pessoa escolhe isso com Windows + P.
+        std::function<void(bool on)> mirrored;
     };
 
     VirtualScreen() = default;

@@ -32,9 +32,9 @@ Micros::rep intervalOf(std::int32_t fps) {
 
 } // namespace
 
-ScreenEncoder::ScreenEncoder(std::wstring device, VideoCodec codec,
+ScreenEncoder::ScreenEncoder(Display display, VideoCodec codec,
                              const H264Encoder::Settings& settings, Events events)
-    : device_(std::move(device)), codec_(std::move(codec)), events_(std::move(events)),
+    : display_(std::move(display)), codec_(std::move(codec)), events_(std::move(events)),
       interval_(intervalOf(settings.fps)), bitrate_(settings.bitrate), wanted_(settings),
       thread_([this] { run(); }) {}
 
@@ -87,9 +87,28 @@ void ScreenEncoder::run() {
     if (failure != Reason::None) events_.failed(failure);
 }
 
+std::unique_ptr<Duplication> ScreenEncoder::duplicate(Duplication::Failure& failure) const {
+    auto found = Duplication::open(display_.device, failure);
+    if (found || !mirrored() || failure == Duplication::Failure::Protected) return found;
+    return Duplication::open(display_.twin, failure);
+}
+
 Reason ScreenEncoder::open(Micros now) {
     Duplication::Failure failure{};
-    duplication_ = Duplication::open(device_, failure);
+    duplication_ = duplicate(failure);
+    // Atrás de uma tela de senha, o que o Windows diz das telas não serve para concluir nada.
+    if (duplication_ || failure != Duplication::Failure::Protected) {
+        const std::optional<Display> found = events_.locate();
+        if (found && (found->device != display_.device || found->twin != display_.twin)) {
+            duplication_.reset();
+            return Reason::Replaced;
+        }
+        // Desligada, ela já não repete nada, e a outra tela não pode ir ao aparelho no lugar dela.
+        if (!found && mirrored()) {
+            duplication_.reset();
+            failure = Duplication::Failure::Gone;
+        }
+    }
     if (duplication_) {
         openedAt_ = now;
         troubledAt_.reset();
@@ -155,8 +174,11 @@ bool ScreenEncoder::encode(Micros now) {
             if (picture_ == Picture::Black) {
                 converter_.convert(kBlack, target);
             } else {
-                readable = duplication_->read(
-                    [&](const pixels::Bgra& image) { converter_.convert(image, target); });
+                readable = duplication_->read([&](const pixels::Bgra& image) {
+                    // A tela repetida tem as proporções da outra, e não as do aparelho.
+                    if (mirrored()) return converter_.convertInside(image, target);
+                    converter_.convert(image, target);
+                });
             }
         },
         now, keyframe);

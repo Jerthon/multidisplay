@@ -331,6 +331,32 @@ int main() {
               beside(first, Side::Right, Align::Start, 1.25),
           "ligada de novo, volta ao mesmo lugar");
     check(windowReport("principal.log").landings.empty(), "nenhum toque chegou ao monitor");
+
+    // ---- Duplicar e estender, como em Windows + P ----
+    const auto topology = [](UINT32 wanted) {
+        return ::SetDisplayConfig(0, nullptr, 0, nullptr, SDC_APPLY | wanted);
+    };
+    const auto twin = [] {
+        const auto display = win::displayOf(1);
+        return display ? win::narrow(display->twin) : std::string();
+    };
+    if (const LONG refused = topology(SDC_TOPOLOGY_CLONE); refused != ERROR_SUCCESS) {
+        std::printf("        este Windows não duplica as telas (%ld)\n", refused);
+    } else if (check(eventually([&] { return !twin().empty(); }, 5'000), "as telas se duplicam")) {
+        printDisplays();
+        check(eventually([&] { return of(first).mirrored; }, 8'000), "o computador percebe");
+        check(flows(first), "a imagem continua chegando ao aparelho");
+        const PointF middle{first.panel.width / 2.0, first.panel.height / 2.0};
+        first.device.engine().touch({{1, TouchPhase::Down, middle}});
+        std::this_thread::sleep_for(Millis{100});
+        first.device.engine().touch({{1, TouchPhase::Up, middle}});
+        check(eventually([] { return !windowReport("principal.log").landings.empty(); }),
+              "e o toque chega ao monitor repetido");
+        check(topology(SDC_TOPOLOGY_EXTEND) == ERROR_SUCCESS, "as telas se estendem");
+        check(eventually([&] { return !of(first).mirrored; }, 8'000) &&
+                  beside(first, Side::Right, Align::Start, 1.25) && flows(first),
+              "a do aparelho volta ao lugar dela, com imagem");
+    }
     closeWindows();
 
     // ---- Duas telas ----

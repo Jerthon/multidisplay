@@ -194,8 +194,16 @@ void Desk::name(Entry& entry, const std::string& output) {
 
 void Desk::open(std::int32_t number, Size pixels, const std::function<bool()>& capture) {
     Entry& entry = entries_.at(number);
+    const auto placed = [&] {
+        if (capture()) return true;
+        // Quando ela voltar à mesa, será arrumada como uma nova, no lugar pedido.
+        const std::lock_guard lock(mutex_);
+        entry.pixels = {};
+        entry.spot.reset();
+        return false;
+    };
     if (!environment_.read || entry.pixels == pixels) {
-        (void)capture();
+        (void)placed();
         return;
     }
     const Turn turn(*this);
@@ -203,7 +211,7 @@ void Desk::open(std::int32_t number, Size pixels, const std::function<bool()>& c
     const bool settled = std::ranges::any_of(
         entries_, [](const auto& item) { return item.second.spot.has_value(); });
     const Desktop before = environment_.shuffles || settled ? observe() : Desktop{};
-    if (!capture()) return;
+    if (!placed()) return;
     entry.pixels = pixels;
     if (entry.screen.output.empty()) claim(entry, before);
     if (entry.wish) settle(number, environment_.read(), false);

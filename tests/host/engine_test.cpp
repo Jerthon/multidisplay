@@ -1544,6 +1544,26 @@ TEST_F(HostTest, PosicaoRecusadaPeloAmbienteEAvisada) {
     EXPECT_EQ(now().screenOutput, "");
 }
 
+TEST_F(HostTest, TelaDuplicadaPelaPessoaContinuaAssimNaProximaConexao) {
+    pair();
+    ASSERT_TRUE(hostSees([&] { return snapshot.screenOutput == "Virtual-1"; }));
+    EXPECT_FALSE(pc.read([&] { return pc.streams.back().mirrored; })) << "ela nasce estendida";
+    pc.screen->events.mirrored(true);
+    ASSERT_TRUE(hostSees([&] { return snapshot.mirrored; }));
+    EXPECT_EQ(now().screenOutput, "") << "ela não tem lugar próprio";
+    const std::string id = toHex(host->trustedDevices().at(0).id);
+    EXPECT_TRUE(hostSees([&] { return saved.devices.at(id).mirrored; }));
+
+    const std::size_t before = pc.read([&] { return pc.streams.size(); });
+    session()->setFeature(Feature::Screen, false);
+    ASSERT_TRUE(hostSees([&] { return !snapshot.mirrored; }));
+    session()->setFeature(Feature::Screen, true);
+    ASSERT_TRUE(pc.wait([&] { return pc.streams.size() > before; }));
+    EXPECT_TRUE(pc.read([&] { return pc.streams.back().mirrored; }));
+    pc.screen->events.mirrored(false);
+    EXPECT_TRUE(hostSees([&] { return !saved.devices.at(id).mirrored; }));
+}
+
 TEST_F(HostTest, RespostaDeUmLugarAntigoNaoDesfazOPedidoNovo) {
     pair();
     ASSERT_TRUE(hostSees([&] { return !snapshot.screenOutput.empty(); }));

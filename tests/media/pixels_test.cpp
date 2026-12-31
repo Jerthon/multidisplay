@@ -206,6 +206,32 @@ TEST(Imagem, CameraEmPeGanhaMargensPretas) {
     EXPECT_EQ(webcam.luma(1279, 719), 200);
 }
 
+TEST(Imagem, TelaRepetidaGanhaMargensEmVezDeDeformar) {
+    Screen notebook({1920, 1080});
+    notebook.paint(kWhite);
+    Video phone({2400, 1080});
+    pixels::ScreenConverter converter;
+    converter.convertInside(notebook.view, phone.view);
+    EXPECT_EQ(phone.luma(0, 540), 16);
+    EXPECT_EQ(phone.luma(239, 540), 16);
+    EXPECT_EQ(phone.luma(240, 0), 235);
+    EXPECT_EQ(phone.luma(2159, 1079), 235);
+    EXPECT_EQ(phone.luma(2160, 540), 16);
+    EXPECT_EQ(phone.chroma(100, 100), (std::array{128, 128}));
+    // Em pé, as margens ficam em cima e embaixo.
+    Video upright({1080, 2400});
+    converter.convertInside(notebook.view, upright.view);
+    EXPECT_EQ(upright.luma(540, 0), 16);
+    EXPECT_EQ(upright.luma(540, 1200), 235);
+    EXPECT_EQ(upright.luma(0, 1200), 235);
+    EXPECT_EQ(upright.luma(540, 2399), 16);
+    // Com as mesmas proporções, a imagem ocupa tudo.
+    Video same({1280, 720});
+    converter.convertInside(notebook.view, same.view);
+    EXPECT_EQ(same.luma(0, 0), 235);
+    EXPECT_EQ(same.luma(1279, 719), 235);
+}
+
 TEST(Imagem, CameraFechadaTemUmaCorSo) {
     Video webcam({1280, 720});
     pixels::blank(webcam.view);

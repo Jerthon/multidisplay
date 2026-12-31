@@ -69,6 +69,7 @@ struct SessionSnapshot {
     bool touchGranted = false; // o ambiente permite tocar na saída
     std::string screenOutput;  // nome da saída na área de trabalho; vazio até ela ser posicionada
     bool misplaced = false;    // o ambiente não deixou a saída no lugar pedido
+    bool mirrored = false;     // a saída repete outra tela, e por isso não tem lugar próprio
     msg::ScreenConfig screen;
     msg::QualityNotice quality;
     msg::CameraConfig camera;
@@ -138,6 +139,7 @@ class HostSession final : private SessionObserver {
     void screenOpened();
     void screenClosed(Reason reason);
     void screenArranged(const VirtualScreen::Arrangement& result);
+    void screenMirrored(bool on);
     void closeScreen(Reason reason);
     void presentScreen();
     void refitScreen();

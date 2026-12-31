@@ -7,9 +7,9 @@
 #include <memory>
 #include <mutex>
 #include <optional>
-#include <string>
 #include <thread>
 
+#include "displays.hpp"
 #include "duplication.hpp"
 #include "h264_encoder.hpp"
 #include "md/core/quality.hpp"
@@ -25,11 +25,14 @@ class ScreenEncoder {
         std::function<void(Bytes&& annexB, Micros captured, bool keyframe)> frame;
         // Consultado antes de cada quadro. Verdadeiro descarta a imagem ainda não codificada.
         std::function<bool()> congested;
-        std::function<void(Reason)> failed; // uma vez; o objeto não serve mais
+        // Uma vez; o objeto não serve mais. Replaced quando a tela passou a repetir outra ou deixou de
+        // repetir, e a captura precisa recomeçar onde ela estiver.
+        std::function<void(Reason)> failed;
+        // Como a tela está agora. Vazio quando ela não está na área de trabalho.
+        std::function<std::optional<Display>()> locate;
     };
 
-    // `device` é o nome que o Windows dá ao monitor.
-    ScreenEncoder(std::wstring device, VideoCodec codec, const H264Encoder::Settings& settings,
+    ScreenEncoder(Display display, VideoCodec codec, const H264Encoder::Settings& settings,
                   Events events);
     ~ScreenEncoder(); // depois disto, nada mais é chamado
     ScreenEncoder(const ScreenEncoder&) = delete;
@@ -51,6 +54,9 @@ class ScreenEncoder {
 
     void run();
     void watch(Micros now);
+    [[nodiscard]] bool mirrored() const { return !display_.twin.empty(); }
+    // Abre a cópia da tela ou da que ela repete, que mostra o mesmo.
+    [[nodiscard]] std::unique_ptr<Duplication> duplicate(Duplication::Failure& failure) const;
     // Abre a captura. Quando já não adianta insistir, diz por quê.
     [[nodiscard]] Reason open(Micros now);
     [[nodiscard]] bool admit(Micros now);
@@ -60,7 +66,7 @@ class ScreenEncoder {
     void encoded(Bytes&& data, Micros captured, bool keyframe);
     [[nodiscard]] Micros interval() const { return Micros{interval_}; }
 
-    const std::wstring device_;
+    const Display display_;
     const VideoCodec codec_;
     const Events events_;
     const Handle stop_ = newEvent();
